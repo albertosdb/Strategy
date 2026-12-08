@@ -430,6 +430,43 @@
   .float { position: fixed; z-index: 96; pointer-events: none; font-family: var(--display); font-size: 16px; color: var(--gold-hi); text-shadow: 0 0 10px rgba(226,180,90,0.9); animation: floatUp 1.2s var(--ease) forwards; }
   @keyframes floatUp { 0% { opacity: 0; transform: translateY(4px) scale(0.8); } 20% { opacity: 1; transform: translateY(-6px) scale(1.15); } 100% { opacity: 0; transform: translateY(-46px); } }
 
+  /* ---------- Study hours ---------- */
+  .gem.on::before { border-color: color-mix(in srgb, var(--glow) 60%, white); background: radial-gradient(circle at 35% 35%, #fff 0 10%, var(--glow) 45%, color-mix(in srgb, var(--glow) 55%, black) 100%); box-shadow: 0 0 12px var(--glow), 0 0 2px #fff; }
+  .row.hrow { flex-wrap: wrap; }
+  .row.hrow .row-main { flex: 1 1 0; }
+  .row.hrow .note { text-decoration: none; }
+  .hrs { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 0 0 8px 42px; }
+  .pips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .pip { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; }
+  .pip::before { content: ""; width: 15px; height: 15px; transform: rotate(45deg); border-radius: 3px; border: 1.5px solid rgba(226,180,90,0.6); background: rgba(0,0,0,0.35); transition: background 0.25s, box-shadow 0.25s, border-color 0.25s; }
+  .pip.part::before { background: linear-gradient(135deg, var(--glow) 50%, rgba(0,0,0,0.35) 50%); }
+  .pip.on::before { border-color: color-mix(in srgb, var(--glow) 60%, white); background: radial-gradient(circle at 35% 35%, #fff 0 10%, var(--glow) 45%, color-mix(in srgb, var(--glow) 55%, black) 100%); box-shadow: 0 0 10px var(--glow); }
+  .pip:hover::before { border-color: var(--gold-hi); }
+  .hrs-in { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .hrs-in .input { width: 76px; padding: 7px 8px; text-align: center; }
+  .pad .hrs { padding-left: 42px; }
+  .add-row { flex-wrap: wrap; }
+  .add-row #task-input { flex: 1 1 100%; order: -1; }
+  .add-row .btn.primary { margin-left: auto; }
+  .add-row .hours-add { flex: 0 0 64px; text-align: center; padding-left: 6px; padding-right: 6px; }
+
+  /* ---------- Study card ---------- */
+  .study { padding: 14px 16px 10px; margin-bottom: 16px; }
+  .study-head { display: flex; align-items: center; gap: 14px; }
+  .study-txt { flex: 1; min-width: 0; }
+  .study-txt strong { display: block; font-weight: 650; }
+  .study-txt small { color: var(--muted); font-size: 13.5px; }
+  .study .hrs { padding: 10px 0 4px 42px; }
+  .study-pts { margin: 4px 0 2px 42px; font-size: 13px; font-weight: 600; color: var(--gold); opacity: 0.8; }
+  .study.pop .gem::before { animation: gemPop 0.5s var(--ease); }
+  .stepper { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--line2); border-radius: 12px; background: rgba(5,8,15,0.7); padding: 3px; flex: none; }
+  .stepper button { width: 36px; height: 34px; border-radius: 9px; font-size: 20px; font-weight: 600; color: var(--gold-hi); line-height: 1; }
+  .stepper button:hover { background: rgba(226,180,90,0.1); }
+  .stepper button:disabled { opacity: 0.3; cursor: default; }
+  .stepper b { min-width: 52px; text-align: center; font-weight: 700; font-size: 15.5px; font-variant-numeric: tabular-nums; }
+  .add-row { flex-wrap: nowrap !important; }
+  .add-row #task-input { flex: 1 1 auto !important; order: 0 !important; }
+
   /* ---------- HUD additions ---------- */
   .hud-right { display: flex; align-items: center; gap: 12px; }
   .menu-btn { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line2); background: rgba(13,17,30,0.6); color: var(--gold-hi); }
@@ -650,21 +687,20 @@
         <input class="input" id="in-events" data-note="events" placeholder="Classes, appointments, errands" autocomplete="off" /></label>
       <label class="field"><span>Hobby for free time</span>
         <input class="input" id="in-hobby" data-note="hobby" placeholder="What you’ll do once the work is done" autocomplete="off" /></label>
-      <div class="sect">Admin and extra study</div>
+      <div class="sect">Study</div>
+      <p class="hint">Set today’s hours with − and +. Tick them off an hour at a time, or type exactly how many you did.</p>
+      <div id="study-card"></div>
+      <div class="sect">Admin tasks</div>
       <div class="plan-bar">
-        <p class="hint" id="task-count">Free time unlocks when every task here is ticked.</p>
+        <p class="hint" id="task-count"></p>
         <button class="link" data-action="task-edit" id="task-edit-btn">Edit list</button>
       </div>
       <div class="panel"><ul class="list" id="task-list"></ul></div>
-      <form class="add-row" id="task-form" autocomplete="off">
-        <div class="seg" role="group" aria-label="Task type">
-          <button type="button" data-tag="STUDY" aria-pressed="true">Study</button>
-          <button type="button" data-tag="ADMIN" aria-pressed="false">Admin</button>
-        </div>
-        <input class="input" id="task-input" placeholder="Add a task" aria-label="New task" maxlength="200" />
-        <button class="btn primary" type="submit">Add</button>
-      </form>
-      <p class="hint" style="margin-top:12px">Default tasks are added every morning. Mark one with the star in Edit list, or manage them in Menu, then Tasks and phases.</p>
+      <div class="add-row">
+        <input class="input" id="task-input" placeholder="Add an admin task" aria-label="New admin task" maxlength="200" enterkeyhint="done" autocomplete="off" />
+        <button class="btn primary" type="button" data-action="add-task">Add</button>
+      </div>
+      <p class="hint" style="margin-top:12px">Free time unlocks when the study hours and every admin task are done. To add a task every morning, star it in Edit list.</p>
     </section>
 
     <section class="view" id="view-rules" aria-label="Rules" hidden>
@@ -809,7 +845,7 @@
     checkin: { title: 'Morning check‑in', short: 'Check-in', sub: 'Close out last night, then start today.', glow: '#E9B860', glow2: '#9B7BFF', sigil: 'compass', fx: 'motes' },
     setup:   { title: 'Morning setup', short: 'Setup', sub: 'Wash, dress, eat, then plan the day.', glow: '#F08A5D', glow2: '#E9B860', sigil: 'sunrise', fx: 'embers' },
     p1:      { title: 'Deep work', short: 'Deep work', sub: '', glow: '#4FA3FF', glow2: '#7BE0FF', sigil: 'sword', fx: 'motes', away: true, rest: 'lock' },
-    p2:      { title: 'Admin and study', short: 'Admin', sub: 'Clear every task from this morning’s list.', glow: '#9B7BFF', glow2: '#5FD4C8', sigil: 'scroll', fx: 'sparks', away: true, rest: 'lock' },
+    p2:      { title: 'Admin and study', short: 'Admin', sub: 'Finish today’s study hours and every admin task.', glow: '#9B7BFF', glow2: '#5FD4C8', sigil: 'scroll', fx: 'sparks', away: true, rest: 'lock' },
     p3:      { title: 'Free time', short: 'Free time', sub: 'Hobbies, texting, up to 30 min of social media. No games, no studying.', glow: '#F2B84E', glow2: '#E2566E', sigil: 'goblet', fx: 'embers', rest: 'free' },
     free:    { title: 'Free time', short: 'Free time', sub: 'Up to 30 min of social media. No games, no extra studying.', glow: '#F2B84E', glow2: '#E2566E', sigil: 'goblet', fx: 'embers', rest: 'free' },
     night:   { title: 'Wind-down', short: 'Wind-down', sub: 'WhatsApp only, screen dimmed. Close the app.', glow: '#7C88F0', glow2: '#3C3F8F', sigil: 'moon', fx: 'stars', rest: 'night' },
@@ -861,7 +897,8 @@
       med: [{ id: 'med_wake', label: 'Up by {latewake}, 5 h sleep at most' }, { id: 'med_sun', label: '10 min of outdoor sunlight' }, { id: 'med_study', label: 'Study', min: 90 }, { id: 'med_gym', label: 'Light gym', min: 45 }],
       half: [{ id: 'f_wipe', label: 'Clear the backlog' }, { id: 'f_gym', label: 'Gym', min: 45 }, { id: 'f_study', label: 'Study', min: 45 }, { id: 'f_p2', label: 'Up to 2 admin or study tasks' }, { id: 'f_fix', label: 'Note one trigger and one fix', flag: 'fix', optional: true }]
     },
-    adminDefaults: [{ tag: 'STUDY', text: 'Extra aerospace problem set' }, { tag: 'ADMIN', text: 'Inbox and logistics' }],
+    studyHours: 2,
+    adminDefaults: [],
     habits: [
       { id: 'wake', label: 'Up at {wake} without the phone', when: 'morning' },
       { id: 'p2', label: 'Admin finished before free time', when: 'auto-admin' },
@@ -890,6 +927,10 @@
   const uid = () => 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const isDate = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
+  const qh = (v) => Math.round(v * 4) / 4; // hours in quarter steps
+  const parseNum = (v) => { const s = String(v ?? '').trim().replace(',', '.'); return s === '' ? NaN : Number(s); };
+  const cleanHours = (v, min, max) => (typeof v === 'number' && isFinite(v) && v >= min ? clamp(qh(v), min, max) : undefined);
+  const fmtH = (v) => `${Number.isInteger(v) ? v : v.toFixed(2).replace(/0$/, '')} h`;
 
   let DAY_START = 300;
   let TIMES = { ...DEFAULT_TIMES };
@@ -937,7 +978,15 @@
         }
       }
     }
-    if (Array.isArray(raw.adminDefaults)) cfg.adminDefaults = raw.adminDefaults.filter((t) => t && typeof t.text === 'string' && t.text.trim()).slice(0, 30).map((t) => ({ tag: t.tag === 'ADMIN' ? 'ADMIN' : 'STUDY', text: t.text.trim().slice(0, 200) }));
+    if (Array.isArray(raw.adminDefaults)) {
+      const list = raw.adminDefaults.filter((t) => t && typeof t.text === 'string' && t.text.trim());
+      const studyH = list.filter((t) => t.tag === 'STUDY' && typeof t.hours === 'number').reduce((s, t) => s + t.hours, 0);
+      if (studyH > 0) cfg.studyHours = clamp(qh(studyH), 0, 12);
+      cfg.adminDefaults = list.filter((t) => t.tag !== 'STUDY').slice(0, 30).map((t) => ({ text: t.text.trim().slice(0, 200) }));
+      // Earlier automatic defaults had an inbox task; the default is now study only.
+      if (cfg.adminDefaults.length === 1 && cfg.adminDefaults[0].text === 'Inbox and logistics') cfg.adminDefaults = [];
+    }
+    if (typeof raw.studyHours === 'number' && isFinite(raw.studyHours)) cfg.studyHours = clamp(qh(raw.studyHours), 0, 12);
     if (Array.isArray(raw.habits)) {
       const seen = new Set();
       cfg.habits = raw.habits.filter((h) => h && typeof h.label === 'string').slice(0, 12).map((h) => {
@@ -974,6 +1023,7 @@
     if (Array.isArray(h.blocks)) e.blocks = h.blocks.filter((b) => b && typeof b.m === 'number').slice(0, 20).map((b) => ({ l: String(b.l || '').slice(0, 90), m: clamp(Math.round(b.m), 1, 600), d: !!b.d }));
     const pair = (o) => (o && typeof o.done === 'number' && typeof o.total === 'number' ? { done: Math.max(0, Math.round(o.done)), total: Math.max(0, Math.round(o.total)) } : undefined);
     if (pair(h.tasks)) e.tasks = pair(h.tasks);
+    if (h.study && typeof h.study.got === 'number' && typeof h.study.plan === 'number') e.study = { got: Math.max(0, qh(h.study.got)), plan: Math.max(0, qh(h.study.plan)) };
     if (pair(h.n)) e.n = pair(h.n);
     if (typeof h.sleep === 'boolean') e.sleep = h.sleep;
     return e;
@@ -988,14 +1038,19 @@
 
     const src = Array.isArray(raw.tasks) ? raw.tasks : Array.isArray(raw.p2) ? raw.p2 : null;
     const seen = new Set();
-    const tasks = src
-      ? src.filter((x) => x && typeof x.text === 'string' && x.text.trim()).slice(0, 60).map((x, i) => {
-          let id = typeof x.id === 'number' && isFinite(x.id) ? x.id : Date.now() + i;
-          while (seen.has(id)) id += 1;
-          seen.add(id);
-          return { id, tag: x.tag === 'ADMIN' ? 'ADMIN' : 'STUDY', text: x.text.trim().slice(0, 200), done: !!x.done };
-        })
-      : cfg.adminDefaults.map((t, i) => ({ id: Date.now() + i, tag: t.tag, text: t.text, done: false }));
+    let oldStudyH = 0, oldStudyGot = 0;
+    const tasks = [];
+    (src || []).filter((x) => x && typeof x.text === 'string' && x.text.trim()).slice(0, 60).forEach((x, i) => {
+      if (x.tag === 'STUDY' && typeof x.hours === 'number' && x.hours > 0) { oldStudyH += x.hours; oldStudyGot += Math.min(x.got || 0, x.hours); return; }
+      let id = typeof x.id === 'number' && isFinite(x.id) ? x.id : Date.now() + i;
+      while (seen.has(id)) id += 1;
+      seen.add(id);
+      tasks.push({ id, text: x.text.trim().slice(0, 200), done: !!x.done });
+    });
+    if (!src) cfg.adminDefaults.forEach((t, i) => tasks.push({ id: Date.now() + i, text: t.text, done: false }));
+    let study = { hours: cfg.studyHours, got: 0 };
+    if (raw.study && typeof raw.study.hours === 'number') study = { hours: clamp(qh(raw.study.hours), 0, 12), got: clamp(qh(Number(raw.study.got) || 0), 0, 24) };
+    else if (oldStudyH > 0) study = { hours: clamp(qh(oldStudyH), 0, 12), got: clamp(qh(oldStudyGot), 0, 24) };
 
     const history = Array.isArray(raw.history) ? raw.history.map(cleanHist).filter(Boolean).slice(-400) : [];
     const n = raw.notes || {};
@@ -1019,6 +1074,7 @@
       mode: JOURNEY[m] ? m : 'normal',
       checks,
       tasks,
+      study,
       habits,
       history,
       hnames,
@@ -1045,12 +1101,12 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
   let S = load();
+  save();
   let tab = 'today';
   let view = null;
   let lastCurrent = null;
   let lastLevel = null;
   let popKey = null;
-  let newTag = 'STUDY';
   let ci = null;
   let taskEdit = false;
   let pageStack = [];
@@ -1104,15 +1160,20 @@
     let p = 0;
     for (const k of Object.keys(S.cfg.lists)) for (const it of S.cfg.lists[k]) if (S.checks[it.id]) p += pointsFor(it);
     if (S.checks.s_teeth) p += START_PTS;
-    p += S.tasks.filter((t) => t.done).length * TASK_PTS;
+    p += S.tasks.filter((t) => t.done).length * TASK_PTS + studyPts();
     p += S.cfg.habits.filter(habitValue).length * HABIT_PTS;
     return p;
   }
 
+  function hoursPts(h) { return h > 0 ? Math.max(25, Math.round((h * 60 * 5) / 3 / 5) * 5) : 0; }
+  function studyPts() { const s = S.study; return s.hours > 0 ? Math.round(hoursPts(s.hours) * clamp(s.got / s.hours, 0, 1)) : 0; }
+  function studyDone() { return S.study.hours <= 0 || S.study.got >= S.study.hours; }
+  function setStudyGot(v) { const before = studyPts(); S.study.got = clamp(qh(v), 0, 24); return studyPts() - before; }
+
   // ---------- Phase logic ----------
   function complete(ph) {
     if (ph === 'setup') return !!S.checks.s_teeth;
-    if (ph === 'p2') return S.tasks.length > 0 && S.tasks.every((t) => t.done);
+    if (ph === 'p2') return studyDone() && S.tasks.every((t) => t.done);
     if (ph === 'free' || ph === 'p3' || ph === 'night') return false;
     return L(ph).filter((i) => !i.optional).every((i) => S.checks[i.id]);
   }
@@ -1473,6 +1534,35 @@
       ${opts.extra || ''}${pts ? `<span class="pts">+${pts}</span>` : ''}</li>`;
   }
 
+  function studyCard(inPlan) {
+    const s = S.study;
+    const got = s.got;
+    const done = s.hours > 0 && got >= s.hours;
+    let pips = '';
+    const n = Math.ceil(s.hours);
+    for (let i = 1; i <= n; i++) {
+      const full = got >= i, part = !full && got > i - 1;
+      pips += `<button type="button" class="pip ${full ? 'on' : part ? 'part' : ''}" data-action="hour-pip" data-n="${i}" aria-label="Hour ${i}${full ? ', done' : ''}" aria-pressed="${full}"></button>`;
+    }
+    return `<div class="panel study ${popKey === 'study' ? 'pop' : ''}">
+      <div class="study-head">
+        <span class="gem ${done ? 'on' : ''}" aria-hidden="true"></span>
+        <div class="study-txt"><strong>Study</strong><small>${s.hours > 0 ? `${fmtH(got)} of ${fmtH(s.hours)} done` : 'No study planned today'}</small></div>
+        <div class="stepper" role="group" aria-label="Planned study hours">
+          <button type="button" data-action="study-plan" data-d="-0.5" ${s.hours <= 0 ? 'disabled' : ''} aria-label="Half an hour less">−</button>
+          <b>${fmtH(s.hours)}</b>
+          <button type="button" data-action="study-plan" data-d="0.5" ${s.hours >= 12 ? 'disabled' : ''} aria-label="Half an hour more">+</button>
+        </div>
+      </div>
+      ${s.hours > 0 ? `<div class="hrs"><div class="pips" role="group" aria-label="Hours done, one per tick">${pips}</div>
+        <label class="hrs-in"><span>Hours done</span><input class="input" type="text" inputmode="decimal" value="${got}" data-sgot="1" aria-label="Study hours done" /></label></div>` : ''}
+      ${inPlan ? '' : `<p class="study-pts">${s.hours > 0 ? `+${studyPts()} of ${hoursPts(s.hours)} points` : ''}</p>`}
+    </div>`;
+  }
+  function adminRow(t, inPlan) {
+    return checkRow('task:' + t.id, '', { attr: `data-task="${t.id}"`, checked: t.done, pts: inPlan ? 0 : TASK_PTS, html: esc(t.text), pop: 'task:' + t.id, note: inPlan && isDefaultTask(t) ? 'Every morning' : '' });
+  }
+
   function checkinHtml() {
     if (!ci) ci = { night: 'normal', checks: {}, h: {}, reset: false };
     const items = ci.night === 'normal' ? L('night') : ci.night === 'late' ? L('late') : [];
@@ -1547,9 +1637,10 @@
 
     let list = '';
     if (ph === 'p2') {
+      html += studyCard(false);
       list = S.tasks.length
-        ? S.tasks.map((t) => checkRow('task:' + t.id, '', { attr: `data-task="${t.id}"`, checked: t.done, pts: TASK_PTS, html: `<span class="tag">${t.tag === 'ADMIN' ? 'Admin' : 'Study'}</span>${esc(t.text)}`, pop: 'task:' + t.id })).join('')
-        : `<li class="empty">No tasks yet. Add this morning’s admin and study tasks in Plan. <button class="link" data-action="tab" data-tab="plan">Open plan</button></li>`;
+        ? S.tasks.map((t) => adminRow(t, false)).join('')
+        : `<li class="empty">No admin tasks today. <button class="link" data-action="tab" data-tab="plan">Add some in Plan</button></li>`;
     } else if (ph === 'free') {
       list = `<li class="empty">${lock ? 'Finish the steps before this to unlock it.' : 'Nothing to tick here. Enjoy it, and keep social media under 30 minutes.'}</li>`;
     } else {
@@ -1573,7 +1664,7 @@
       const nx = phases[phases.indexOf(cur) + 1];
       let next = '';
       if (cur === 'p3' || cur === 'free') next = `Next: <strong>wind-down at ${TIMES.cutoff}</strong>`;
-      else if (nx === 'p2') next = `Next: <strong>${esc(PHASES.p2.title)}</strong>, ${S.tasks.length} ${S.tasks.length === 1 ? 'task' : 'tasks'}`;
+      else if (nx === 'p2') next = `Next: <strong>${esc(PHASES.p2.title)}</strong>, ${fmtH(S.study.hours)} of study and ${S.tasks.length} admin ${S.tasks.length === 1 ? 'task' : 'tasks'}`;
       else if (nx && ph !== 'setup') next = `Next: <strong>${esc(PHASES[nx].title)}</strong>`;
       if (next) html += `<p class="next-up">${next}</p>`;
     }
@@ -1592,20 +1683,21 @@
     const el = document.getElementById(id);
     if (el && document.activeElement !== el && el.value !== val) el.value = val;
   }
-  function isDefaultTask(t) { return S.cfg.adminDefaults.some((d) => d.text === t.text && d.tag === t.tag); }
+  function isDefaultTask(t) { return S.cfg.adminDefaults.some((d) => d.text === t.text); }
 
   function renderPlan() {
     setIfIdle('in-events', S.notes.events);
     setIfIdle('in-hobby', S.notes.hobby);
+    $('#study-card').innerHTML = studyCard(true);
     const done = S.tasks.filter((t) => t.done).length;
-    $('#task-count').textContent = S.tasks.length ? `${done} of ${S.tasks.length} done. Free time unlocks when every task is ticked.` : 'Free time unlocks when every task here is ticked.';
+    $('#task-count').textContent = S.tasks.length ? `${done} of ${S.tasks.length} done.` : 'Nothing yet. Add anything that has to get done today.';
     $('#task-edit-btn').textContent = taskEdit ? 'Done' : 'Edit list';
+    $('#task-edit-btn').hidden = !S.tasks.length && !taskEdit;
     let list;
     if (taskEdit) {
       list = S.tasks.map((t, i) => `<li class="ed-row" style="padding-left:12px;padding-right:8px">
         <input class="input" value="${esc(t.text)}" data-tedit="${t.id}" aria-label="Task text" maxlength="200" />
         <div class="ed-tools">
-          <button class="chip ${t.tag === 'ADMIN' ? 'on' : ''}" data-action="task-tag" data-id="${t.id}" aria-label="Switch between study and admin">${t.tag === 'ADMIN' ? 'Admin' : 'Study'}</button>
           <button class="mini ${isDefaultTask(t) ? 'on' : ''}" data-action="task-star" data-id="${t.id}" aria-label="Add every morning" title="Add every morning">${ICON.star}</button>
           <button class="mini" data-action="task-move" data-id="${t.id}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">${ICON.up}</button>
           <button class="mini" data-action="task-move" data-id="${t.id}" data-dir="1" ${i === S.tasks.length - 1 ? 'disabled' : ''} aria-label="Move down">${ICON.down}</button>
@@ -1613,14 +1705,9 @@
         </div></li>`).join('');
       if (S.tasks.some((t) => t.done)) list += `<li class="ed-row" style="padding:10px 12px"><button class="link" data-action="clear-done">Clear ticked tasks</button></li>`;
     } else {
-      list = S.tasks.map((t) => checkRow('task:' + t.id, '', {
-        attr: `data-task="${t.id}"`, checked: t.done, pts: 0,
-        html: `<span class="tag">${t.tag === 'ADMIN' ? 'Admin' : 'Study'}</span>${esc(t.text)}`,
-        note: isDefaultTask(t) ? 'Every morning' : ''
-      })).join('');
+      list = S.tasks.map((t) => adminRow(t, true)).join('');
     }
-    $('#task-list').innerHTML = list || '<li class="empty">Nothing on the list yet.</li>';
-    document.querySelectorAll('.seg [data-tag]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tag === newTag)));
+    $('#task-list').innerHTML = list || '<li class="empty">No admin tasks yet.</li>';
   }
   function renderRules() {
     document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = TIMES[el.dataset.t] || el.textContent; });
@@ -1806,11 +1893,11 @@
     if (k === 'admin') {
       const withT = rec.filter((x) => x.e.tasks && x.e.tasks.total);
       if (!withT.length) return emptyCard(k, 'Task detail starts with days closed by this version of the app.');
-      let dn = 0, tt = 0, cleared = 0;
-      withT.forEach(({ e }) => { dn += e.tasks.done; tt += e.tasks.total; if (e.tasks.done >= e.tasks.total) cleared++; });
+      let dn = 0, tt = 0, cleared = 0, sg = 0, sp = 0;
+      withT.forEach(({ e }) => { dn += e.tasks.done; tt += e.tasks.total; if (e.tasks.done >= e.tasks.total) cleared++; if (e.study) { sg += e.study.got; sp += e.study.plan; } });
       const vals = days.map(({ d, e }) => (e && e.tasks && e.tasks.total ? { v: e.tasks.done / e.tasks.total, hit: e.tasks.done >= e.tasks.total, tip: `${longDay(d)}: ${e.tasks.done} of ${e.tasks.total}` } : { v: null, tip: `${longDay(d)}: no record` }));
       return `<div class="panel stat">${statHead(k, rangeTxt)}
-        ${kpis([[`${dn}`, `tasks done of ${tt}`], [`${cleared}/${withT.length}`, 'days fully cleared'], [(dn / withT.length).toFixed(1), 'tasks per day']])}
+        ${kpis([[`${dn}`, `tasks done of ${tt}`], [`${cleared}/${withT.length}`, 'days fully cleared'], sp ? [fmtH(qh(sg)), `study of ${fmtH(qh(sp))} planned`] : [(dn / withT.length).toFixed(1), 'tasks per day']])}
         ${barChart(vals, 1)}${axis(days)}</div>`;
     }
 
@@ -1934,7 +2021,7 @@
   }
   function restoreDefaults(what) {
     const d = DEFAULT_CFG();
-    if (what === 'tasks') { S.cfg.lists = d.lists; S.cfg.adminDefaults = d.adminDefaults; }
+    if (what === 'tasks') { S.cfg.lists = d.lists; S.cfg.adminDefaults = d.adminDefaults; S.cfg.studyHours = d.studyHours; }
     if (what === 'habits') { S.cfg.habits = d.habits; d.habits.forEach((h) => { S.hnames[h.id] = h.label; }); }
     if (what === 'prefs') { S.cfg.target = d.target; S.cfg.alpha = d.alpha; S.cfg.missed = d.missed; S.cfg.times = d.times; applyTimes(); }
     lastLevel = null;
@@ -1984,21 +2071,26 @@
   }
   function pageTasks() {
     const defs = S.cfg.adminDefaults.map((t, i) => `<li class="ed-row">
-      <input class="input" value="${esc(t.text)}" data-dedit="${i}" aria-label="Default task" maxlength="200" />
+      <input class="input" value="${esc(t.text)}" data-dedit="${i}" aria-label="Default admin task" maxlength="200" />
       <div class="ed-tools">
-        <button class="chip ${t.tag === 'ADMIN' ? 'on' : ''}" data-action="d-tag" data-i="${i}">${t.tag === 'ADMIN' ? 'Admin' : 'Study'}</button>
         <button class="mini" data-action="d-move" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">${ICON.up}</button>
         <button class="mini" data-action="d-move" data-i="${i}" data-dir="1" ${i === S.cfg.adminDefaults.length - 1 ? 'disabled' : ''} aria-label="Move down">${ICON.down}</button>
         <button class="mini" data-action="d-del" data-i="${i}" aria-label="Delete">${ICON.del}</button>
       </div></li>`).join('');
+    const sh = S.cfg.studyHours;
     return `<p class="lede">Changes save as you type and show up in Today straight away. Ticks you’ve already made stay.</p>
       <div class="note-box">To show one of your set times in a name, write {wake}, {cutoff}, {bed}, {phoneout}, {sleep} or {latewake}. They update when you change the times in Preferences.</div>
       ${['setup', 'p1'].map(listEditor).join('')}
-      <div class="sect">Default admin tasks</div><p class="hint">Added to the list every morning, next to anything left over from the day before.</p>
-      <div class="panel pad"><ul class="ed">${defs || '<li class="empty" style="padding-left:0">No default tasks.</li>'}</ul>
-        <div class="btn-row add-btn"><button class="btn" data-action="d-add">Add default task</button><button class="btn" data-action="d-apply">Add them to today now</button></div></div>
+      <div class="sect">Admin and study</div>
+      <div class="panel pad">
+        <div class="cfg-row"><span>Study hours each morning<small>You can still change today’s hours in Plan.</small></span>
+          <div class="stepper"><button type="button" data-action="def-study" data-d="-0.5" ${sh <= 0 ? 'disabled' : ''} aria-label="Half an hour less">−</button><b>${fmtH(sh)}</b><button type="button" data-action="def-study" data-d="0.5" ${sh >= 12 ? 'disabled' : ''} aria-label="Half an hour more">+</button></div></div>
+      </div>
+      <p class="hint" style="margin-top:14px">Default admin tasks are added every morning, next to anything left over.</p>
+      <div class="panel pad"><ul class="ed">${defs || '<li class="empty" style="padding-left:0">No default admin tasks.</li>'}</ul>
+        <div class="btn-row add-btn"><button class="btn" data-action="d-add">Add default admin task</button>${S.cfg.adminDefaults.length ? '<button class="btn" data-action="d-apply">Add them to today now</button>' : ''}</div></div>
       ${['p3', 'night', 'late', 'med', 'half'].map(listEditor).join('')}
-      ${restoreBlock('tasks', 'Restore default tasks and phases', 'Puts every checklist, duration and default admin task back to how it started. Today’s ticks and your history stay.')}`;
+      ${restoreBlock('tasks', 'Restore default tasks and phases', 'Puts every checklist, duration, the 2 hours of study and the default admin tasks (none) back to how they started. Today’s ticks and your history stay.')}`;
   }
   function whenOptions(h) {
     const groups = [['setup', 'Morning setup'], ['p1', 'Deep work'], ['p3', 'Free time'], ['night', 'Wind-down'], ['late', 'Late return'], ['med', 'Recovery'], ['half', 'Reset day']];
@@ -2197,7 +2289,7 @@
   function seedTasks(carry) {
     const tasks = carry.slice();
     S.cfg.adminDefaults.forEach((d, i) => {
-      if (!tasks.some((t) => t.text === d.text && t.tag === d.tag)) tasks.push({ id: Date.now() + i + 1, tag: d.tag, text: d.text, done: false });
+      if (!tasks.some((t) => t.text === d.text)) tasks.push({ id: Date.now() + i + 1, text: d.text, done: false });
     });
     return tasks;
   }
@@ -2210,7 +2302,10 @@
     const h = {};
     S.cfg.habits.forEach((x) => { h[x.id] = habitValue(x); });
     const e = { d: S.day, p: habitPct(), mode: S.mode, night: nightType, h, pts: dayPoints(), blocks };
-    if (S.mode === 'normal') e.tasks = { done: S.tasks.filter((t) => t.done).length, total: S.tasks.length };
+    if (S.mode === 'normal') {
+      e.tasks = { done: S.tasks.filter((t) => t.done).length + (S.study.hours > 0 && studyDone() ? 1 : 0), total: S.tasks.length + (S.study.hours > 0 ? 1 : 0) };
+      if (S.study.hours > 0) e.study = { got: Math.min(S.study.got, S.study.hours), plan: S.study.hours };
+    }
     if (nightItems.length) e.n = { done: nightItems.filter((i) => S.checks[i.id]).length, total: nightItems.length };
     if (sleepItem) e.sleep = !!S.checks[sleepItem.id];
     return e;
@@ -2231,6 +2326,7 @@
     S.checks = {};
     S.habits = morning;
     S.tasks = seedTasks(S.tasks.filter((t) => !t.done));
+    S.study = { hours: S.cfg.studyHours, got: 0 };
     S.notes.events = S.notes.hobby = S.notes.review = S.notes.adj = '';
     S.mode = ci.night === 'out' ? 'A' : ci.reset ? 'F' : 'normal';
     S.since = {};
@@ -2247,6 +2343,7 @@
     S.checks = {};
     S.habits = {};
     S.tasks.forEach((t) => { t.done = false; });
+    S.study.got = 0;
     S.since = {};
     view = null; lastCurrent = null; lastLevel = null;
     save();
@@ -2321,7 +2418,8 @@
       `${S.day} (${MODE_LABEL[S.mode]})`,
       `Habits: ${S.cfg.habits.map((h) => `${tok(h.label)} [${x(hv(h))}]`).join('  ')}`,
       `Deep work: ${L('p1').map((i) => `${tok(i.label)} [${x(S.checks[i.id])}]`).join('  ') || 'none'}`,
-      `Admin and study: ${S.tasks.map((t) => `[${x(t.done)}] ${t.text}`).join('  ') || 'none'}`
+      `Study: ${fmtH(S.study.got)} of ${fmtH(S.study.hours)}`,
+      `Admin: ${S.tasks.map((t) => `[${x(t.done)}] ${t.text}`).join('  ') || 'none'}`
     ];
     if (night) lines.push(`Night: ${night.night === 'out' ? 'night out' : night.night === 'late' ? `home after ${TIMES.cutoff}` : 'normal'}`);
     lines.push(`Work done: ${S.notes.review || '-'}`, `Changes: ${S.notes.adj || '-'}`);
@@ -2385,16 +2483,26 @@
 
       case 'task-edit': taskEdit = !taskEdit; renderPlan(); break;
       case 'remove-task': S.tasks = S.tasks.filter((t) => t.id !== Number(a.dataset.id)); save(); render(); break;
-      case 'task-tag': { const t = S.tasks.find((x) => x.id === Number(a.dataset.id)); if (t) { const wasDef = isDefaultTask(t); const old = { ...t }; t.tag = t.tag === 'ADMIN' ? 'STUDY' : 'ADMIN'; if (wasDef) { const d = S.cfg.adminDefaults.find((x) => x.text === old.text && x.tag === old.tag); if (d) d.tag = t.tag; } save(); render(); } break; }
+      case 'add-task': addTask(); break;
+      case 'study-plan': { S.study.hours = clamp(qh(S.study.hours + Number(a.dataset.d)), 0, 12); setHabitAuto(); save(); render(); break; }
+      case 'def-study': { S.cfg.studyHours = clamp(qh(S.cfg.studyHours + Number(a.dataset.d)), 0, 12); cfgChanged(true); break; }
       case 'task-star': {
         const t = S.tasks.find((x) => x.id === Number(a.dataset.id));
         if (!t) break;
-        if (isDefaultTask(t)) { S.cfg.adminDefaults = S.cfg.adminDefaults.filter((d) => !(d.text === t.text && d.tag === t.tag)); toast('No longer added every morning.'); }
-        else { S.cfg.adminDefaults.push({ tag: t.tag, text: t.text }); toast('Added every morning.'); }
+        if (isDefaultTask(t)) { S.cfg.adminDefaults = S.cfg.adminDefaults.filter((d) => d.text !== t.text); toast('No longer added every morning.'); }
+        else { S.cfg.adminDefaults.push({ text: t.text }); toast('Added every morning.'); }
         save(); renderPlan();
         break;
       }
       case 'task-move': { const idx = S.tasks.findIndex((x) => x.id === Number(a.dataset.id)); move(S.tasks, idx, Number(a.dataset.dir)); save(); render(); break; }
+      case 'hour-pip': {
+        const n = Number(a.dataset.n);
+        const target = S.study.got >= n ? n - 1 : Math.min(n, S.study.hours);
+        const gain = setStudyGot(target);
+        if (gain > 0) rewardFx(a, gain);
+        setHabitAuto(); save(); render();
+        break;
+      }
       case 'clear-done': S.tasks = S.tasks.filter((t) => !t.done); save(); render(); break;
 
       case 'ci-night': ci.night = a.dataset.v; renderToday(); break;
@@ -2408,10 +2516,9 @@
       case 'l-add': { const k = a.dataset.k; S.cfg.lists[k].push({ id: uid(), label: 'New item', ...(LISTS[k].timed ? { min: 30 } : {}) }); cfgChanged(true); setTimeout(() => { const ins = document.querySelectorAll(`[data-ledit="${k}"][data-f="label"]`); const last = ins[ins.length - 1]; if (last) { last.focus(); last.select(); } }, 30); break; }
       case 'l-del': { const k = a.dataset.k; const it = L(k)[i]; S.cfg.lists[k].splice(i, 1); if (it) delete S.checks[it.id]; cfgChanged(true); toast(`Removed “${it ? it.label : 'item'}”.`); break; }
       case 'l-move': move(S.cfg.lists[a.dataset.k], i, Number(a.dataset.dir)); cfgChanged(true); break;
-      case 'd-add': S.cfg.adminDefaults.push({ tag: 'ADMIN', text: 'New task' }); cfgChanged(true); setTimeout(() => { const ins = document.querySelectorAll('[data-dedit]'); const last = ins[ins.length - 1]; if (last) { last.focus(); last.select(); } }, 30); break;
+      case 'd-add': S.cfg.adminDefaults.push({ text: 'New task' }); cfgChanged(true); setTimeout(() => { const ins = document.querySelectorAll('[data-dedit]'); const last = ins[ins.length - 1]; if (last) { last.focus(); last.select(); } }, 30); break;
       case 'd-del': S.cfg.adminDefaults.splice(i, 1); cfgChanged(true); break;
       case 'd-move': move(S.cfg.adminDefaults, i, Number(a.dataset.dir)); cfgChanged(true); break;
-      case 'd-tag': S.cfg.adminDefaults[i].tag = S.cfg.adminDefaults[i].tag === 'ADMIN' ? 'STUDY' : 'ADMIN'; cfgChanged(true); break;
       case 'd-apply': { const before = S.tasks.length; S.tasks = seedTasks(S.tasks); cfgChanged(false); toast(S.tasks.length > before ? `Added ${S.tasks.length - before} to today.` : 'They’re all on today’s list already.'); break; }
       case 'h-add': { const id = uid(); S.cfg.habits.push({ id, label: 'New habit', when: 'day' }); S.hnames[id] = 'New habit'; cfgChanged(true); setTimeout(() => { const ins = document.querySelectorAll('[data-hedit][data-f="label"]'); const last = ins[ins.length - 1]; if (last) { last.focus(); last.select(); } }, 30); break; }
       case 'h-del': { const h = S.cfg.habits[i]; S.cfg.habits.splice(i, 1); if (h) delete S.habits[h.id]; cfgChanged(true); break; }
@@ -2490,6 +2597,12 @@
       ci.reset = t.checked;
       popKey = 'cireset';
       renderToday();
+    } else if (ds.sgot) {
+      const v = parseNum(t.value);
+      if (t.value.trim() !== '' && !isFinite(v)) { toast('Type hours as a number, like 1.5'); t.value = S.study.got; return; }
+      const gain = setStudyGot(isFinite(v) && v > 0 ? v : 0);
+      if (gain > 0) rewardFx(t, gain);
+      setHabitAuto(); save(); render();
     } else if (ds.statson) {
       S.cfg.stats.on[ds.statson] = t.checked; save();
     } else if (ds.ledit && ds.f === 'required') {
@@ -2526,7 +2639,7 @@
     if (ds.tedit) {
       const task = S.tasks.find((x) => x.id === Number(ds.tedit));
       if (task) {
-        const d = S.cfg.adminDefaults.find((x) => x.text === task.text && x.tag === task.tag);
+        const d = S.cfg.adminDefaults.find((x) => x.text === task.text);
         task.text = t.value.slice(0, 200) || task.text;
         if (d) d.text = task.text;
         save(); renderToday();
@@ -2553,16 +2666,17 @@
     if (t.id === 'wipe-input') { $('#wipe-btn').disabled = t.value.trim().toUpperCase() !== 'WIPE'; }
   });
 
-  document.querySelectorAll('.seg [data-tag]').forEach((b) => b.addEventListener('click', () => { newTag = b.dataset.tag; renderPlan(); }));
-  $('#task-form').addEventListener('submit', (e) => {
-    e.preventDefault();
+  function addTask() {
     const inp = $('#task-input');
     const text = inp.value.trim();
-    if (!text) return;
-    S.tasks.push({ id: Date.now(), tag: newTag, text: text.slice(0, 200), done: false });
+    if (!text) { toast('Type the task first.'); inp.focus(); return; }
+    S.tasks.push({ id: Date.now(), text: text.slice(0, 200), done: false });
     inp.value = '';
-    save(); render(); inp.focus();
-  });
+    save(); render();
+    toast('Added.');
+    inp.focus();
+  }
+  $('#task-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addTask(); } });
 
   // ---------- Tick ----------
   let lastMinute = -1;
