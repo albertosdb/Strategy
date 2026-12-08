@@ -748,11 +748,12 @@
 
     <section class="view" id="view-log" aria-label="Log" hidden>
       <h2>Log</h2>
-      <p class="lede">Copy it into the notebook. Anything after <span data-t="cutoff">23:00</span> gets ticked in tomorrow’s check-in.</p>
+      <p class="lede">Copy it into the notebook. Habits can be ticked any time: today’s, and yesterday’s until today ends.</p>
       <div class="panel mom-card" id="mom-card"></div>
 
-      <div class="sect">Habits today</div>
+      <div class="sect" id="habit-sect">Habits today</div>
       <div class="panel"><ul class="list" id="habit-list"></ul></div>
+      <div id="yest-habits"></div>
 
       <div class="sect">Review</div>
       <label class="field"><span>Work you actually got done</span>
@@ -900,10 +901,10 @@
     studyHours: 2,
     adminDefaults: [],
     habits: [
-      { id: 'wake', label: 'Up at {wake} without the phone', when: 'morning' },
-      { id: 'p2', label: 'Admin finished before free time', when: 'auto-admin' },
-      { id: 'sm', label: 'Social media under 30 minutes', when: 'checkin' },
-      { id: 'cut', label: 'Devices off at {cutoff}', when: 'item:p4_cut' }
+      { id: 'wake', label: 'Up at {wake} without the phone' },
+      { id: 'p2', label: 'Admin finished before free time' },
+      { id: 'sm', label: 'Social media under 30 minutes' },
+      { id: 'cut', label: 'Devices off at {cutoff}' }
     ],
     target: 80,
     alpha: 0.2,
@@ -993,8 +994,7 @@
         let id = typeof h.id === 'string' && /^[a-z0-9_]{1,30}$/.test(h.id) ? h.id : uid();
         while (seen.has(id)) id = uid();
         seen.add(id);
-        const when = typeof h.when === 'string' && /^(day|checkin|morning|auto-admin|item:[a-z0-9_]{1,30})$/.test(h.when) ? h.when : 'day';
-        return { id, label: (OLD_LABELS[h.label] || h.label).slice(0, 90), when };
+        return { id, label: (OLD_LABELS[h.label] || h.label).slice(0, 90) };
       });
     }
     if (typeof raw.target === 'number') cfg.target = clamp(Math.round(raw.target / 5) * 5, 50, 100);
@@ -1073,6 +1073,7 @@
       v: 4,
       mode: JOURNEY[m] ? m : 'normal',
       checks,
+      autoP2: !!raw.autoP2,
       tasks,
       study,
       habits,
@@ -1135,7 +1136,6 @@
 
   // ---------- Habits ----------
   function habitValue(h) {
-    if (h.when.startsWith('item:')) return !!S.checks[h.when.slice(5)];
     return !!S.habits[h.id];
   }
   function habitPct() {
@@ -1144,17 +1144,9 @@
     return Math.round((hs.filter(habitValue).length / hs.length) * 100);
   }
   function setHabitAuto() {
-    if (S.mode === 'normal' && complete('p1') && complete('p2')) S.cfg.habits.filter((h) => h.when === 'auto-admin').forEach((h) => { S.habits[h.id] = true; });
+    // Small convenience: the built-in admin habit ticks itself when admin is finished. It can still be unticked.
+    if (S.mode === 'normal' && complete('p1') && complete('p2') && S.cfg.habits.some((h) => h.id === 'p2') && !S.autoP2) { S.habits.p2 = true; S.autoP2 = true; }
   }
-  function whenText(h) {
-    if (h.when === 'day') return 'Ticked during the day';
-    if (h.when === 'checkin') return 'Ticked in tomorrow’s check-in';
-    if (h.when === 'morning') return 'Ticked in the morning check-in';
-    if (h.when === 'auto-admin') return 'Automatic when admin is done before free time';
-    const it = itemById(h.when.slice(5));
-    return it ? `Follows “${tok(it.label)}”` : 'Follows a checklist item that was removed';
-  }
-
   // ---------- Points ----------
   function dayPoints() {
     let p = 0;
@@ -1564,7 +1556,7 @@
   }
 
   function checkinHtml() {
-    if (!ci) ci = { night: 'normal', checks: {}, h: {}, reset: false };
+    if (!ci) ci = { night: 'normal', checks: {}, reset: false };
     const items = ci.night === 'normal' ? L('night') : ci.night === 'late' ? L('late') : [];
     const seg = [['normal', 'Normal night'], ['late', `Home after ${TIMES.cutoff}`], ['out', 'Night out']]
       .map(([v, l]) => `<button type="button" data-action="ci-night" data-v="${v}" aria-pressed="${ci.night === v}">${l}</button>`).join('');
@@ -1573,19 +1565,15 @@
       : ci.night === 'out'
         ? `<p class="lede">Today switches to the night-out plan: ${esc(L('med').map((i) => itemLabel(i).charAt(0).toLowerCase() + itemLabel(i).slice(1)).join(', '))}. Then the day is free.</p>`
         : '<p class="lede">No steps set up for this. Add them in Menu, then Tasks and phases.</p>';
-    const yHabits = S.cfg.habits.filter((h) => h.when === 'checkin');
-    const mHabits = ci.night === 'out' ? [] : S.cfg.habits.filter((h) => h.when === 'morning');
-    const hRow = (h) => checkRow('h_' + h.id, tok(h.label), { attr: `data-cih="${h.id}"`, checked: !!ci.h[h.id], pts: HABIT_PTS, pop: 'cih:' + h.id });
     return `
       <div class="panel pad"><h3>Last night</h3>
         <div class="seg wide" role="group" aria-label="How last night went">${seg}</div>
         ${nightBody}
       </div>
-      ${yHabits.length ? `<div class="panel pad"><h3>Yesterday</h3><ul class="list">${yHabits.map(hRow).join('')}</ul></div>` : ''}
-      ${ci.night === 'out' ? '' : `<div class="panel pad"><h3>This morning</h3><ul class="list">
-        ${mHabits.map(hRow).join('')}
+      ${ci.night === 'out' ? '' : `<div class="panel pad"><h3>Today</h3><ul class="list">
         ${checkRow('ci_reset', '', { attr: 'data-cireset="1"', checked: ci.reset, pts: 0, html: 'Make today a reset day<small class="note">If the last two days went off track</small>', pop: 'cireset' })}
       </ul></div>`}
+      <p class="next-up" style="margin-top:14px">Habits are ticked in Log, today’s and yesterday’s, any time of the day.</p>
       <button class="btn primary big" data-action="ci-commit">Start today</button>
       <p class="center" style="margin-top:12px"><button class="link" data-action="copy-yesterday">Copy yesterday for the notebook</button></p>`;
   }
@@ -1724,12 +1712,23 @@
     return `<div class="mom">${momentumRing(mi.m)}<div class="mom-txt"><strong>Momentum: ${esc(mi.tier)}</strong>${txt}</div></div>
       ${compact ? `<p class="hint" style="margin:12px 0 0">Habits today so far: ${habitPct()}%. Target ${S.cfg.target}%.</p>` : ''}`;
   }
+  function yesterdayRecord() {
+    if (S.day !== logicalDay()) return null;
+    const y = addDays(S.day, -1);
+    for (let i = S.history.length - 1; i >= 0; i--) if (S.history[i].d === y) return S.history[i];
+    return null;
+  }
   function renderLog() {
     $('#mom-card').innerHTML = momCardHtml(true);
-    $('#habit-list').innerHTML = S.cfg.habits.length ? S.cfg.habits.map((h) => {
-      const later = h.when === 'checkin' || h.when.startsWith('item:');
-      return checkRow('h_' + h.id, tok(h.label), { attr: `data-habit="${h.id}"`, checked: habitValue(h), disabled: later, pts: HABIT_PTS, note: whenText(h), pop: 'h:' + h.id });
-    }).join('') : '<li class="empty">No habits set up. Add some in Menu, then Habits.</li>';
+    const closed = S.day === logicalDay();
+    $('#habit-sect').textContent = closed ? 'Habits today' : `Habits for ${longDay(S.day)}`;
+    $('#habit-list').innerHTML = S.cfg.habits.length
+      ? S.cfg.habits.map((h) => checkRow('h_' + h.id, tok(h.label), { attr: `data-habit="${h.id}"`, checked: habitValue(h), pts: HABIT_PTS, pop: 'h:' + h.id })).join('')
+      : '<li class="empty">No habits set up. Add some in Menu, then Habits.</li>';
+    const yr = yesterdayRecord();
+    $('#yest-habits').innerHTML = yr && S.cfg.habits.length ? `<div class="sect">Yesterday, ${esc(longDay(yr.d))}</div>
+      <p class="hint">${yr.p}% of habits. You can still change these until ${TIMES.dayStart} tomorrow.</p>
+      <div class="panel"><ul class="list">${S.cfg.habits.map((h) => checkRow('y_' + h.id, tok(h.label), { attr: `data-yhabit="${h.id}"`, checked: !!(yr.h && yr.h[h.id]), pts: HABIT_PTS, pop: 'y:' + h.id })).join('')}</ul></div>` : '';
     setIfIdle('in-review', S.notes.review);
     setIfIdle('in-adj', S.notes.adj);
   }
@@ -2092,30 +2091,18 @@
       ${['p3', 'night', 'late', 'med', 'half'].map(listEditor).join('')}
       ${restoreBlock('tasks', 'Restore default tasks and phases', 'Puts every checklist, duration, the 2 hours of study and the default admin tasks (none) back to how they started. Today’s ticks and your history stay.')}`;
   }
-  function whenOptions(h) {
-    const groups = [['setup', 'Morning setup'], ['p1', 'Deep work'], ['p3', 'Free time'], ['night', 'Wind-down'], ['late', 'Late return'], ['med', 'Recovery'], ['half', 'Reset day']];
-    let o = [['day', 'Ticked during the day'], ['checkin', 'Ticked in the next morning’s check-in'], ['morning', 'Ticked in the morning check-in (about that morning)'], ['auto-admin', 'Automatic: admin done before free time']]
-      .map(([v, l]) => `<option value="${v}" ${h.when === v ? 'selected' : ''}>${esc(l)}</option>`).join('');
-    groups.forEach(([k, n]) => {
-      if (!L(k).length) return;
-      o += `<optgroup label="Follows a ${esc(n.toLowerCase())} item">${L(k).map((it) => `<option value="item:${it.id}" ${h.when === 'item:' + it.id ? 'selected' : ''}>${esc(tok(it.label))}</option>`).join('')}</optgroup>`;
-    });
-    return o;
-  }
   function pageHabits() {
     const rows = S.cfg.habits.map((h, i) => `<li class="ed-row">
       <input class="input" style="flex-basis:100%" value="${esc(h.label)}" data-hedit="${i}" data-f="label" aria-label="Habit name" maxlength="90" />
-      <select class="input" style="flex-basis:100%" data-hedit="${i}" data-f="when" aria-label="When it gets ticked">${whenOptions(h)}</select>
       <div class="ed-tools">
         <button class="mini" data-action="h-move" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">${ICON.up}</button>
         <button class="mini" data-action="h-move" data-i="${i}" data-dir="1" ${i === S.cfg.habits.length - 1 ? 'disabled' : ''} aria-label="Move down">${ICON.down}</button>
         <button class="mini" data-action="h-del" data-i="${i}" aria-label="Delete">${ICON.del}</button>
       </div></li>`).join('');
-    return `<p class="lede">Your daily score is the share of these habits done, aiming for ${S.cfg.target}%. Pick when each one gets ticked, so nothing asks for the phone when it should be away.</p>
+    return `<p class="lede">Your daily score is the share of these habits done, aiming for ${S.cfg.target}%. Tick them in Log any time: today’s, and yesterday’s until the day ends.</p>
       <div class="panel pad" style="margin-top:16px"><ul class="ed">${rows || '<li class="empty" style="padding-left:0">No habits yet.</li>'}</ul>
       <button class="btn add-btn" data-action="h-add">Add habit</button></div>
-      <div class="note-box">Removing a habit keeps its past results in Statistics, marked as no longer tracked. A habit that follows a checklist item ticks itself when that item is ticked.</div>
-      <div class="note-box" style="margin-top:10px">To show one of your set times in a name, write {wake}, {cutoff}, {bed}, {phoneout}, {sleep} or {latewake}. They update when you change the times in Preferences.</div>
+      <div class="note-box">Removing a habit keeps its past results in Statistics. To show one of your set times in a name, write {wake}, {cutoff}, {bed}, {phoneout}, {sleep} or {latewake}.</div>
       ${restoreBlock('habits', 'Restore default habits', 'Puts the four original habits back and removes any you added. Their past results stay in Statistics.')}`;
   }
   function pagePrefs() {
@@ -2315,16 +2302,16 @@
     if (!ci) return;
     const items = ci.night === 'normal' ? L('night') : ci.night === 'late' ? L('late') : [];
     items.forEach((it) => { S.checks[it.id] = !!ci.checks[it.id]; });
-    S.cfg.habits.filter((h) => h.when === 'checkin').forEach((h) => { S.habits[h.id] = !!ci.h[h.id]; });
+    // Ticking "devices off" for a normal night also ticks the built-in devices-off habit.
+    if (ci.night === 'normal' && ci.checks.p4_cut && S.cfg.habits.some((h) => h.id === 'cut')) S.habits.cut = true;
     const rec = buildRecord(ci.night);
     S.xp += rec.pts;
     S.history.push(rec);
     S.history = S.history.slice(-400);
 
-    const morning = {};
-    if (ci.night !== 'out') S.cfg.habits.filter((h) => h.when === 'morning').forEach((h) => { morning[h.id] = !!ci.h[h.id]; });
     S.checks = {};
-    S.habits = morning;
+    S.habits = {};
+    S.autoP2 = false;
     S.tasks = seedTasks(S.tasks.filter((t) => !t.done));
     S.study = { hours: S.cfg.studyHours, got: 0 };
     S.notes.events = S.notes.hobby = S.notes.review = S.notes.adj = '';
@@ -2344,6 +2331,7 @@
     S.habits = {};
     S.tasks.forEach((t) => { t.done = false; });
     S.study.got = 0;
+    S.autoP2 = false;
     S.since = {};
     view = null; lastCurrent = null; lastLevel = null;
     save();
@@ -2413,7 +2401,7 @@
   }
   function summary(night) {
     const x = (b) => (b ? 'x' : ' ');
-    const hv = (h) => (night && h.when === 'checkin' ? !!night.h[h.id] : night && h.when.startsWith('item:') ? !!night.checks[h.when.slice(5)] : habitValue(h));
+    const hv = (h) => habitValue(h);
     const lines = [
       `${S.day} (${MODE_LABEL[S.mode]})`,
       `Habits: ${S.cfg.habits.map((h) => `${tok(h.label)} [${x(hv(h))}]`).join('  ')}`,
@@ -2520,7 +2508,7 @@
       case 'd-del': S.cfg.adminDefaults.splice(i, 1); cfgChanged(true); break;
       case 'd-move': move(S.cfg.adminDefaults, i, Number(a.dataset.dir)); cfgChanged(true); break;
       case 'd-apply': { const before = S.tasks.length; S.tasks = seedTasks(S.tasks); cfgChanged(false); toast(S.tasks.length > before ? `Added ${S.tasks.length - before} to today.` : 'They’re all on today’s list already.'); break; }
-      case 'h-add': { const id = uid(); S.cfg.habits.push({ id, label: 'New habit', when: 'day' }); S.hnames[id] = 'New habit'; cfgChanged(true); setTimeout(() => { const ins = document.querySelectorAll('[data-hedit][data-f="label"]'); const last = ins[ins.length - 1]; if (last) { last.focus(); last.select(); } }, 30); break; }
+      case 'h-add': { const id = uid(); S.cfg.habits.push({ id, label: 'New habit' }); S.hnames[id] = 'New habit'; cfgChanged(true); setTimeout(() => { const ins = document.querySelectorAll('[data-hedit][data-f="label"]'); const last = ins[ins.length - 1]; if (last) { last.focus(); last.select(); } }, 30); break; }
       case 'h-del': { const h = S.cfg.habits[i]; S.cfg.habits.splice(i, 1); if (h) delete S.habits[h.id]; cfgChanged(true); break; }
       case 'h-move': move(S.cfg.habits, i, Number(a.dataset.dir)); cfgChanged(true); break;
       case 'pref': {
@@ -2589,10 +2577,21 @@
       ci.checks[ds.ci] = t.checked;
       if (t.checked) { popKey = 'ci:' + ds.ci; rewardFx(t, pointsFor(itemById(ds.ci))); }
       renderToday();
-    } else if (ds.cih) {
-      ci.h[ds.cih] = t.checked;
-      if (t.checked) { popKey = 'cih:' + ds.cih; rewardFx(t, HABIT_PTS); }
-      renderToday();
+    } else if (ds.yhabit) {
+      const yr = yesterdayRecord();
+      if (!yr) return;
+      yr.h = yr.h || {};
+      const was = !!yr.h[ds.yhabit];
+      yr.h[ds.yhabit] = t.checked;
+      if (was !== t.checked) {
+        const d = t.checked ? HABIT_PTS : -HABIT_PTS;
+        yr.pts = Math.max(0, (yr.pts || 0) + d);
+        S.xp = Math.max(0, S.xp + d);
+      }
+      const ids = S.cfg.habits.map((h) => h.id);
+      yr.p = ids.length ? Math.round((ids.filter((id) => yr.h[id]).length / ids.length) * 100) : 0;
+      if (t.checked) { popKey = 'y:' + ds.yhabit; rewardFx(t, HABIT_PTS); }
+      save(); renderLog(); renderHud();
     } else if (ds.cireset) {
       ci.reset = t.checked;
       popKey = 'cireset';
@@ -2659,7 +2658,6 @@
       const h = S.cfg.habits[Number(ds.hedit)];
       if (!h) return;
       if (ds.f === 'label') { h.label = t.value.slice(0, 90) || 'Untitled'; S.hnames[h.id] = h.label; }
-      if (ds.f === 'when') h.when = t.value;
       save(); render();
       return;
     }
