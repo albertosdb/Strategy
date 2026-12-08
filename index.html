@@ -249,7 +249,8 @@
   .row.pop .gem::before { animation: gemPop 0.5s var(--ease); }
   @keyframes gemPop { 0% { transform: rotate(45deg) scale(0.6); } 55% { transform: rotate(45deg) scale(1.3); } 100% { transform: rotate(45deg) scale(1); } }
   .row-text { overflow-wrap: anywhere; transition: color 0.3s; }
-  .row.done .row-text { color: var(--dim); text-decoration: line-through; text-decoration-color: rgba(226,180,90,0.4); }
+  .row.done .row-text { color: var(--dim); }
+  .row.done .lt { text-decoration: line-through; text-decoration-color: rgba(226,180,90,0.4); }
   .row.locked .row-main { cursor: not-allowed; }
   .row small.note { display: block; color: var(--dim); font-size: 13px; }
   .pts { flex: none; font-family: var(--display); font-size: 12.5px; color: var(--gold); opacity: 0.7; }
@@ -470,6 +471,164 @@
   .float { position: fixed; z-index: 96; pointer-events: none; font-family: var(--display); font-size: 16px; color: var(--gold-hi); text-shadow: 0 0 10px rgba(226,180,90,0.9); animation: floatUp 1.2s var(--ease) forwards; }
   @keyframes floatUp { 0% { opacity: 0; transform: translateY(4px) scale(0.8); } 20% { opacity: 1; transform: translateY(-6px) scale(1.15); } 100% { opacity: 0; transform: translateY(-46px); } }
 
+  /* ---------- HUD additions ---------- */
+  .hud-right { display: flex; align-items: center; gap: 12px; }
+  .menu-btn { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line2); background: rgba(13,17,30,0.6); color: var(--gold-hi); }
+  .menu-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .mchip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px 4px 7px; border-radius: 999px; border: 1px solid var(--line2); background: rgba(13,17,30,0.6); font-family: var(--display); font-size: 14px; color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+  .mchip svg { width: 16px; height: 16px; fill: var(--flame, #E2B45A); filter: drop-shadow(0 0 5px var(--flame, #E2B45A)); }
+  .lvl-bar { width: 96px; }
+
+  /* ---------- Drawer and pages ---------- */
+  .scrim { position: fixed; inset: 0; z-index: 75; background: rgba(3,5,10,0.6); opacity: 0; transition: opacity 0.3s; }
+  .scrim.show { opacity: 1; }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: min(340px, 86vw);
+    z-index: 76;
+    overflow-y: auto;
+    padding: calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 20px);
+    background: linear-gradient(180deg, #141B2E, #0A0E19);
+    border-left: 1px solid var(--line2);
+    box-shadow: -24px 0 60px rgba(0,0,0,0.55);
+    transform: translateX(105%);
+    visibility: hidden;
+    transition: transform 0.42s var(--ease), visibility 0s linear 0.42s;
+  }
+  .drawer.open { transform: none; visibility: visible; transition: transform 0.42s var(--ease), visibility 0s; }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 0 4px 4px; }
+  .dgroup { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--gold); letter-spacing: 0.06em; margin: 20px 6px 6px; }
+  .dgroup::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line2), transparent); }
+  .ditem { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 12px 10px; border-radius: 12px; transition: background 0.2s; }
+  .ditem:hover, .ditem:focus-visible { background: rgba(226,180,90,0.08); }
+  .ditem svg { width: 24px; height: 24px; flex: none; stroke: var(--gold-hi); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .ditem span { font-weight: 650; }
+  .ditem small { display: block; font-weight: 400; color: var(--muted); font-size: 13.5px; }
+
+  .page { position: fixed; inset: 0; z-index: 80; overflow-y: auto; -webkit-overflow-scrolling: touch; background: radial-gradient(120% 50% at 50% -10%, color-mix(in srgb, var(--glow) 22%, transparent), transparent 60%), rgba(9,12,21,0.98); }
+  .page.enter .page-inner { animation: viewIn 0.4s var(--ease); }
+  .page-inner { max-width: 560px; margin: 0 auto; padding: 0 16px calc(env(safe-area-inset-bottom) + 48px); }
+  .page-head { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top) + 10px) 0 12px; background: linear-gradient(180deg, rgba(9,12,21,0.98) 75%, rgba(9,12,21,0)); }
+  .page-head h2 { flex: 1; font-size: 22px; }
+  .icon-btn svg { stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .page-head .icon-btn { color: var(--gold-hi); width: 40px; height: 40px; }
+
+  /* ---------- Editors ---------- */
+  .plan-bar { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .plan-bar .hint { margin: 0 2px 10px; }
+  .ed { list-style: none; }
+  .ed-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 10px 0; }
+  .ed-row + .ed-row { border-top: 1px solid var(--line); }
+  .ed-row .input { flex: 1 1 160px; min-width: 0; padding: 9px 11px; }
+  .ed-row .input.min { flex: 0 0 82px; text-align: right; }
+  .ed-row select.input { padding-right: 36px; text-overflow: ellipsis; }
+  .ed-tools { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+  .mini { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; color: var(--muted); }
+  .mini:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+  .mini:disabled { opacity: 0.25; cursor: default; }
+  .mini svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .mini.on { color: var(--gold-hi); }
+  .mini.on svg { fill: var(--gold); }
+  .ed-meta { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 13px; color: var(--muted); }
+  .chk { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+  .chk input { accent-color: #C58E36; width: 16px; height: 16px; }
+  .chip { display: inline-flex; align-items: center; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line2); font-size: 13px; font-weight: 650; color: var(--muted); }
+  .chip.on { color: #1C1306; background: linear-gradient(180deg, #F3D486, #C58E36); border-color: transparent; }
+  select.input { appearance: none; -webkit-appearance: none; padding-right: 32px; background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(135deg, var(--gold) 50%, transparent 50%); background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+  select.input option { background: #0F1422; }
+  .add-btn { margin-top: 10px; }
+  .note-box { font-size: 14px; color: var(--muted); padding: 12px 14px; border: 1px dashed var(--line2); border-radius: 12px; margin-top: 12px; }
+  .danger-zone { border-color: rgba(226, 86, 110, 0.55); }
+  .btn.danger { border-color: rgba(226, 86, 110, 0.6); color: #F2A3B0; }
+  .btn.danger.armed, .btn.danger:not(:disabled):active { background: #B33A50; color: #fff; }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+  .field-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .field-row .input { width: 96px; text-align: right; }
+
+  /* ---------- Momentum + stats ---------- */
+  .mom-card { padding: 16px; }
+  .mom { display: flex; align-items: center; gap: 16px; }
+  .mom-ring { position: relative; width: 86px; height: 86px; flex: none; }
+  .mom-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .mom-ring .bgc { fill: none; stroke: rgba(255,255,255,0.07); stroke-width: 7; }
+  .mom-ring .fgc { fill: none; stroke: var(--flame, #E2B45A); stroke-width: 7; stroke-linecap: round; filter: drop-shadow(0 0 6px var(--flame, #E2B45A)); transition: stroke-dasharray 1s var(--ease); }
+  .mom-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 26px; color: var(--text); }
+  .mom-txt strong { display: block; font-family: var(--display); font-size: 19px; letter-spacing: 0.03em; color: var(--gold-hi); }
+  .mom-txt p { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .delta { font-weight: 650; font-size: 13.5px; white-space: nowrap; }
+  .delta.up { color: #7ED9B0; }
+  .delta.down { color: #EE9AA8; }
+  .delta.flat { color: var(--muted); }
+
+  .stat { padding: 16px; }
+  .stat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+  .stat-head h3 { margin: 0; }
+  .stat-head small { color: var(--muted); font-size: 12.5px; text-align: right; }
+  .stat .hint { margin: 10px 0 0; font-size: 13.5px; }
+  .stat-empty { color: var(--muted); font-size: 14.5px; padding: 8px 0 2px; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .kpi b { display: block; font-family: var(--display); font-size: 21px; line-height: 1.2; color: var(--text); font-variant-numeric: tabular-nums; }
+  .kpi b small { font-family: var(--body); font-size: 14px; font-weight: 600; color: var(--muted); margin-left: 2px; }
+  .kpi span { font-size: 12.5px; color: var(--muted); line-height: 1.3; display: block; }
+  .bars { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 110px; margin-top: 14px; }
+  .bars .b { flex: 1; height: 100%; display: flex; align-items: flex-end; min-width: 0; }
+  .bars .b i { display: block; width: 100%; border-radius: 3px 3px 1px 1px; background: rgba(162,156,174,0.35); min-height: 2px; }
+  .bars .b.hit i { background: linear-gradient(180deg, var(--gold-hi), #A9772C); }
+  .bars .b.none i { height: 2px !important; background: rgba(162,156,174,0.25); }
+  .bars .b:hover i { filter: brightness(1.25); }
+  .bars .goal { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(226,180,90,0.65); pointer-events: none; }
+  .bars .goal span { position: absolute; right: 0; top: -16px; font-size: 11px; color: var(--gold); }
+  .axis { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .wk { display: flex; gap: 6px; margin-top: 14px; height: 110px; align-items: flex-end; }
+  .wk .c { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+  .wk .c i { display: block; width: 100%; border-radius: 4px 4px 2px 2px; background: rgba(162,156,174,0.35); }
+  .wk .c.hit i { background: linear-gradient(180deg, var(--gold-hi), #A9772C); }
+  .wk .c small { font-size: 11.5px; color: var(--muted); }
+  .wk .c em { font-style: normal; font-size: 11.5px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .hbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; padding: 10px 0; }
+  .hbar .lbl { grid-column: 1 / -1; }
+  .hbar + .hbar { border-top: 1px solid var(--line); }
+  .hbar .lbl { font-size: 14.5px; }
+  .hbar .lbl small { display: block; font-size: 12px; color: var(--dim); }
+  .hbar .track { position: relative; height: 8px; border-radius: 4px; background: rgba(255,255,255,0.06); }
+  .hbar .track i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #A9772C, var(--gold-hi)); }
+  .hbar .track u { position: absolute; top: -3px; bottom: -3px; width: 1.5px; background: rgba(236,228,211,0.6); }
+  .hbar .val { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; min-width: 78px; }
+  .hbar .val b { color: var(--text); font-weight: 650; }
+  .cal-wrap { display: flex; gap: 6px; margin-top: 14px; }
+  .cal-days { display: grid; grid-template-rows: repeat(7, 1fr); gap: 3px; font-size: 10.5px; color: var(--muted); }
+  .cal-days span { display: flex; align-items: center; height: 100%; }
+  .cal { flex: 1; display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, auto); grid-auto-columns: minmax(6px, 20px); justify-content: start; gap: 3px; }
+  .cal i { display: block; aspect-ratio: 1; border-radius: 3px; background: rgba(255,255,255,0.045); }
+  .cal i.l1 { background: rgba(226,180,90,0.22); }
+  .cal i.l2 { background: rgba(226,180,90,0.5); }
+  .cal i.l3 { background: #E9C06C; box-shadow: 0 0 6px rgba(233,192,108,0.5); }
+  .cal i.none { background: transparent; outline: 1px dashed rgba(162,156,174,0.3); outline-offset: -1px; }
+  .cal i.pad { visibility: hidden; }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .hgrid { display: grid; gap: 4px 3px; margin-top: 14px; align-items: center; }
+  .hgrid .hl { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 6px; }
+  .hgrid i { display: block; aspect-ratio: 1; border-radius: 3px; background: rgba(255,255,255,0.05); }
+  .hgrid i.y { background: #E9C06C; }
+  .hgrid i.n { background: rgba(162,156,174,0.22); }
+  .segbar { display: flex; gap: 2px; height: 16px; border-radius: 8px; overflow: hidden; margin-top: 14px; }
+  .segbar i { display: block; height: 100%; }
+  .lc { position: relative; height: 120px; margin-top: 14px; touch-action: pan-y; }
+  .lc svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .lc .area { fill: rgba(226,180,90,0.16); stroke: none; }
+  .lc .line { fill: none; stroke: var(--gold-hi); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .lc .tgt { stroke: rgba(226,180,90,0.55); stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+  .lc .grid { stroke: rgba(255,255,255,0.06); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .lc-dot { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: var(--gold-hi); border: 2px solid #0F1422; transform: translate(-50%, -50%); pointer-events: none; display: none; box-shadow: 0 0 8px var(--gold); }
+  .lc-x { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(236,228,211,0.25); pointer-events: none; display: none; }
+  .range-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+  .tip { position: fixed; z-index: 130; pointer-events: none; padding: 7px 10px; border-radius: 9px; background: #05070D; border: 1px solid var(--line2); font-size: 13px; color: var(--text); white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+  .cfg-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+  .cfg-row + .cfg-row { border-top: 1px solid var(--line); }
+  .cfg-row > span { flex: 1; }
+  .cfg-row small { display: block; color: var(--muted); font-size: 13px; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
     .herald.show { opacity: 1; }
@@ -486,11 +645,18 @@
 <div class="app">
   <header class="hud">
     <div class="hud-top">
-      <div class="lvl" aria-label="Level">
+      <div class="lvl">
         <div class="crest"><span id="lvl-num">1</span></div>
         <div class="lvl-meta"><small id="lvl-label">Level 1</small><div class="lvl-bar"><i id="lvl-fill"></i></div></div>
+        <button class="mchip" data-action="page" data-page="stats" id="mchip" aria-label="Momentum">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 3.6 5.5 5.6 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.3 1.1-3.9 2.3-5 0 2.1 1 3.2 2.2 3.3-.2-3.2-1-5.4 1-8.8z"/></svg>
+          <span id="mom-num">–</span></button>
       </div>
-      <div class="clock"><b id="clock">--:--</b><small id="date"></small></div>
+      <div class="hud-right">
+        <div class="clock"><b id="clock">--:--</b><small id="date"></small></div>
+        <button class="menu-btn" data-action="drawer" aria-label="Open menu" aria-expanded="false" id="menu-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/><path d="M19 15.5l1.5 1.5-1.5 1.5-1.5-1.5z"/></svg></button>
+      </div>
     </div>
 
     <div class="zone">
@@ -525,7 +691,10 @@
       <label class="field"><span>Hobby for free time</span>
         <input class="input" id="in-hobby" data-note="hobby" placeholder="What you’ll do once the work is done" autocomplete="off" /></label>
       <div class="sect">Admin and extra study</div>
-      <p class="hint">Free time unlocks when every task here is ticked.</p>
+      <div class="plan-bar">
+        <p class="hint" id="task-count">Free time unlocks when every task here is ticked.</p>
+        <button class="link" data-action="task-edit" id="task-edit-btn">Edit list</button>
+      </div>
       <div class="panel"><ul class="list" id="task-list"></ul></div>
       <form class="add-row" id="task-form" autocomplete="off">
         <div class="seg" role="group" aria-label="Task type">
@@ -535,6 +704,7 @@
         <input class="input" id="task-input" placeholder="Add a task" aria-label="New task" maxlength="200" />
         <button class="btn primary" type="submit">Add</button>
       </form>
+      <p class="hint" style="margin-top:12px">Default tasks are added every morning. Mark one with the star in Edit list, or manage them in Menu, then Tasks and phases.</p>
     </section>
 
     <section class="view" id="view-rules" aria-label="Rules" hidden>
@@ -582,14 +752,10 @@
 
     <section class="view" id="view-log" aria-label="Log" hidden>
       <h2>Log</h2>
-      <p class="lede">Copy it into the notebook. Tonight’s habits get ticked in tomorrow’s check-in.</p>
-      <div class="scores">
-        <div class="panel score" id="score-today-box"><strong id="score-today">0%</strong><span>habits today so far</span></div>
-        <div class="panel score" id="score-avg-box"><strong id="score-avg">–</strong><span>average, aim for 80%</span></div>
-      </div>
-      <div class="panel chart" id="chart"></div>
+      <p class="lede">Copy it into the notebook. Anything after 23:00 gets ticked in tomorrow’s check-in.</p>
+      <div class="panel mom-card" id="mom-card"></div>
 
-      <div class="sect">Habits</div>
+      <div class="sect">Habits today</div>
       <div class="panel"><ul class="list" id="habit-list"></ul></div>
 
       <div class="sect">Review</div>
@@ -597,28 +763,10 @@
         <textarea class="input" id="in-review" data-note="review" placeholder="Be honest"></textarea></label>
       <label class="field"><span>If it wasn’t productive, what changes?</span>
         <textarea class="input" id="in-adj" data-note="adj" placeholder="Schedule, slip-ups or workload"></textarea></label>
-      <div class="btn-row"><button class="btn" data-action="copy-log">Copy for notebook</button></div>
-
-      <div class="sect">Backup</div>
-      <p class="hint">Everything stays on this device. Save a backup now and then.</p>
       <div class="btn-row">
-        <button class="btn" data-action="export">Save backup file</button>
-        <button class="btn" data-action="share" id="share-btn" hidden>Share backup</button>
-        <button class="btn" data-action="import">Restore from file</button>
+        <button class="btn" data-action="copy-log">Copy for notebook</button>
+        <button class="btn" data-action="page" data-page="stats">Open statistics</button>
       </div>
-      <details style="margin-top:12px">
-        <summary class="link" style="display:inline-flex">Restore from pasted text</summary>
-        <textarea class="input" id="paste-box" style="margin-top:10px;font-size:13px;font-family:ui-monospace,Menlo,monospace" placeholder="Paste the backup text here"></textarea>
-        <div class="btn-row" style="margin-top:8px"><button class="btn" data-action="paste-import">Restore</button></div>
-      </details>
-      <input type="file" id="file-input" accept=".json,application/json" hidden />
-
-      <div class="sect">Settings</div>
-      <div class="panel"><ul class="rule-list">
-        <li class="toggle-row"><span>Sounds</span><button class="switch" role="switch" id="sound-switch" data-action="sound" aria-checked="true" aria-label="Sounds"></button></li>
-        <li class="toggle-row" id="install-row" hidden><span>Install on this device</span><button class="btn" data-action="install">Install</button></li>
-        <li id="ios-hint" hidden><p>To install on iPhone: tap Share, then Add to Home Screen.</p></li>
-      </ul></div>
     </section>
   </main>
 </div>
@@ -643,6 +791,45 @@
     <svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg>Log</button>
 </nav>
 
+<div class="scrim" id="scrim" data-action="close-drawer" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Menu" aria-hidden="true">
+  <div class="drawer-head"><h2>Menu</h2>
+    <button class="icon-btn" data-action="close-drawer" aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dgroup">Progress</div>
+  <button class="ditem" data-action="page" data-page="stats">
+    <svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg>
+    <span>Statistics<small>Momentum, habits, deep work, nights</small></span></button>
+  <div class="dgroup">Set up</div>
+  <button class="ditem" data-action="page" data-page="tasks">
+    <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5.5l1.5 1.5L4 8.5 2.5 7zM4 11.5l1.5 1.5L4 14.5 2.5 13zM4 17.5l1.5 1.5L4 20.5 2.5 19z"/></svg>
+    <span>Tasks and phases<small>Checklists, durations, default admin tasks</small></span></button>
+  <button class="ditem" data-action="page" data-page="habits">
+    <svg viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9.5l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-1z"/></svg>
+    <span>Habits<small>What you track and when you tick it</small></span></button>
+  <button class="ditem" data-action="page" data-page="prefs">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+    <span>Preferences<small>Target, momentum, timers, sound</small></span></button>
+  <div class="dgroup">Data</div>
+  <button class="ditem" data-action="page" data-page="backup">
+    <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>
+    <span>Backup<small>Save or restore your data</small></span></button>
+  <button class="ditem" data-action="page" data-page="reset">
+    <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>
+    <span>Reset<small>Restart today or wipe everything</small></span></button>
+</aside>
+
+<section class="page" id="page" role="dialog" aria-modal="true" aria-labelledby="page-title" hidden>
+  <div class="page-inner">
+    <div class="page-head">
+      <button class="icon-btn" data-action="page-back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 id="page-title"></h2>
+      <span id="page-act"></span>
+    </div>
+    <div id="page-body"></div>
+  </div>
+</section>
+<div class="tip" id="tip" role="tooltip"></div>
+<input type="file" id="file-input" accept=".json,application/json" hidden />
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="herald" id="herald" aria-live="polite"><b id="herald-title"></b><span id="herald-sub"></span></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -653,11 +840,6 @@
 
   const KEY = 'aero_daily_v3';
   const OLD_KEYS = ['aero_daily_v2', 'aero_valkyrie_rpg_v1'];
-
-  const TIMERS = {
-    text: { label: 'Text break', min: 5 },
-    sm30: { label: 'Social media', min: 30 }
-  };
 
   const SIGILS = {
     compass: '<circle cx="24" cy="24" r="16"/><path d="M30.5 17.5l-4.2 8.8-8.8 4.2 4.2-8.8z"/><path d="M24 4v4M24 40v4M4 24h4M40 24h4"/>',
@@ -673,9 +855,9 @@
   const sigil = (k) => `<svg viewBox="0 0 48 48" aria-hidden="true">${SIGILS[k] || ''}</svg>`;
 
   const PHASES = {
-    checkin: { title: 'Morning check\u2011in', short: 'Check-in', sub: 'Close out last night, then start today.', glow: '#E9B860', glow2: '#9B7BFF', sigil: 'compass', fx: 'motes' },
+    checkin: { title: 'Morning check‑in', short: 'Check-in', sub: 'Close out last night, then start today.', glow: '#E9B860', glow2: '#9B7BFF', sigil: 'compass', fx: 'motes' },
     setup:   { title: 'Morning setup', short: 'Setup', sub: 'Wash, dress, eat, then plan the day.', glow: '#F08A5D', glow2: '#E9B860', sigil: 'sunrise', fx: 'embers' },
-    p1:      { title: 'Deep work', short: 'Deep work', sub: '1.5 h gym and 2 h aerospace study.', glow: '#4FA3FF', glow2: '#7BE0FF', sigil: 'sword', fx: 'motes', away: true, rest: 'lock' },
+    p1:      { title: 'Deep work', short: 'Deep work', sub: '', glow: '#4FA3FF', glow2: '#7BE0FF', sigil: 'sword', fx: 'motes', away: true, rest: 'lock' },
     p2:      { title: 'Admin and study', short: 'Admin', sub: 'Clear every task from this morning’s list.', glow: '#9B7BFF', glow2: '#5FD4C8', sigil: 'scroll', fx: 'sparks', away: true, rest: 'lock' },
     p3:      { title: 'Free time', short: 'Free time', sub: 'Hobbies, texting, up to 30 min of social media. No games, no studying.', glow: '#F2B84E', glow2: '#E2566E', sigil: 'goblet', fx: 'embers', rest: 'free' },
     free:    { title: 'Free time', short: 'Free time', sub: 'Up to 30 min of social media. No games, no extra studying.', glow: '#F2B84E', glow2: '#E2566E', sigil: 'goblet', fx: 'embers', rest: 'free' },
@@ -683,73 +865,157 @@
     med:     { title: 'Recovery', short: 'Recovery', sub: 'The minimum after a night out. After that the day is yours.', glow: '#E3A857', glow2: '#5FD4C8', sigil: 'flask', fx: 'motes', away: true, rest: 'lock' },
     half:    { title: 'Reset day', short: 'Reset', sub: 'One clean half day at full rules. The full routine comes back tomorrow.', glow: '#5FD4B0', glow2: '#4FA3FF', sigil: 'shield', fx: 'sparks', away: true, rest: 'lock' }
   };
-
-  const JOURNEY = {
-    normal: ['setup', 'p1', 'p2', 'p3', 'night'],
-    A: ['med', 'free', 'night'],
-    F: ['half', 'free', 'night']
-  };
+  const JOURNEY = { normal: ['setup', 'p1', 'p2', 'p3', 'night'], A: ['med', 'free', 'night'], F: ['half', 'free', 'night'] };
   const MODE_LABEL = { normal: 'Normal day', A: 'Night-out plan', F: 'Reset day' };
 
-  const ITEMS = {
-    setup: [['s_bath', 'Bathroom'], ['s_dress', 'Dressed'], ['s_bf', 'Breakfast'], ['s_plan', 'Write today’s plan', { plan: true }]],
-    p1: [['p1_gym', 'Gym, 1.5 h'], ['p1_aero', 'Aerospace study, 2 h']],
-    p3: [['p3_hobby', 'Hobby'], ['p3_zero', 'No games, no studying']],
-    med: [['med_wake', 'Up by 13:30, 5 h sleep at most'], ['med_sun', '10 min of outdoor sunlight'], ['med_study', 'Study, 1.5 h'], ['med_gym', 'Light gym, 45 min']],
-    half: [['f_wipe', 'Clear the backlog'], ['f_gym', 'Gym, 45 min'], ['f_study', 'Study, 45 min'], ['f_p2', 'Up to 2 admin or study tasks'], ['f_fix', 'Note one trigger and one fix', { fix: true }]],
-    free: []
+  // Editable lists. "timed" lists show a minutes field; "gate" lists decide when the next phase unlocks.
+  const LISTS = {
+    setup: { name: 'Morning setup', hint: 'Ticked before deep work starts.', timed: false, gate: false },
+    p1:    { name: 'Deep work', hint: 'All required items unlock admin.', timed: true, gate: true },
+    p3:    { name: 'Free time', hint: 'Optional ticks during free time.', timed: false, gate: false },
+    night: { name: 'Wind-down', hint: 'Ticked in the next morning’s check-in.', timed: false, gate: false },
+    late:  { name: 'Late return', hint: 'Ticked in the check-in after a night home after 23:00.', timed: false, gate: false },
+    med:   { name: 'Recovery (night-out plan)', hint: 'All required items unlock free time.', timed: true, gate: true },
+    half:  { name: 'Reset day', hint: 'All required items unlock free time.', timed: true, gate: true }
   };
-  const NIGHT_ITEMS = [['p4_cut', 'Devices off at 23:00, WhatsApp only'], ['p4_duties', 'Walked the dog, hygiene, chores'], ['p4_lock', 'Phone charging outside the bedroom by 23:55'], ['p4_sleep', 'Asleep by 00:30']];
-  const LATE_ITEMS = [['e_door', 'Devices off as soon as I got in'], ['e_dog', 'Walked the dog'], ['e_hyg', 'Hygiene'], ['e_phone', 'Phone charging outside the bedroom'], ['e_sleep', 'Asleep by 00:30']];
 
-  const WEIGHTS = {
-    s_bath: 15, s_dress: 15, s_bf: 20, s_plan: 35, s_teeth: 20,
-    p1_gym: 150, p1_aero: 200, p3_hobby: 40, p3_zero: 50,
-    p4_cut: 50, p4_duties: 40, p4_lock: 60, p4_sleep: 40,
-    med_wake: 30, med_sun: 25, med_study: 120, med_gym: 80,
-    e_door: 30, e_dog: 30, e_hyg: 30, e_phone: 50, e_sleep: 40,
-    f_wipe: 30, f_gym: 75, f_study: 75, f_p2: 50, f_fix: 40
-  };
-  const TASK_PTS = 45, HABIT_PTS = 50, LEVEL_SIZE = 500;
+  const DEFAULT_CFG = () => ({
+    lists: {
+      setup: [{ id: 's_bath', label: 'Bathroom' }, { id: 's_dress', label: 'Dressed' }, { id: 's_bf', label: 'Breakfast' }, { id: 's_plan', label: 'Write today’s plan', flag: 'plan' }],
+      p1: [{ id: 'p1_gym', label: 'Gym', min: 90 }, { id: 'p1_aero', label: 'Aerospace study', min: 120 }],
+      p3: [{ id: 'p3_hobby', label: 'Hobby', flag: 'hobby' }, { id: 'p3_zero', label: 'No games, no studying' }],
+      night: [{ id: 'p4_cut', label: 'Devices off at 23:00, WhatsApp only' }, { id: 'p4_duties', label: 'Walked the dog, hygiene, chores' }, { id: 'p4_lock', label: 'Phone charging outside the bedroom by 23:55' }, { id: 'p4_sleep', label: 'Asleep by 00:30', flag: 'sleep' }],
+      late: [{ id: 'e_door', label: 'Devices off as soon as I got in' }, { id: 'e_dog', label: 'Walked the dog' }, { id: 'e_hyg', label: 'Hygiene' }, { id: 'e_phone', label: 'Phone charging outside the bedroom' }, { id: 'e_sleep', label: 'Asleep by 00:30', flag: 'sleep' }],
+      med: [{ id: 'med_wake', label: 'Up by 13:30, 5 h sleep at most' }, { id: 'med_sun', label: '10 min of outdoor sunlight' }, { id: 'med_study', label: 'Study', min: 90 }, { id: 'med_gym', label: 'Light gym', min: 45 }],
+      half: [{ id: 'f_wipe', label: 'Clear the backlog' }, { id: 'f_gym', label: 'Gym', min: 45 }, { id: 'f_study', label: 'Study', min: 45 }, { id: 'f_p2', label: 'Up to 2 admin or study tasks' }, { id: 'f_fix', label: 'Note one trigger and one fix', flag: 'fix', optional: true }]
+    },
+    adminDefaults: [{ tag: 'STUDY', text: 'Extra aerospace problem set' }, { tag: 'ADMIN', text: 'Inbox and logistics' }],
+    habits: [
+      { id: 'wake', label: 'Up at 08:30 without the phone', when: 'morning' },
+      { id: 'p2', label: 'Admin finished before free time', when: 'auto-admin' },
+      { id: 'sm', label: 'Social media under 30 minutes', when: 'checkin' },
+      { id: 'cut', label: 'Devices off at 23:00', when: 'item:p4_cut' }
+    ],
+    target: 80,
+    alpha: 0.2,
+    missed: 'zero',
+    breakMin: 5,
+    smMin: 30,
+    stats: {
+      order: ['momentum', 'score', 'habits', 'calendar', 'deep', 'admin', 'nights', 'weekdays', 'runs', 'habitgrid', 'points', 'daytypes'],
+      on: { momentum: true, score: true, habits: true, calendar: true, deep: true, admin: true, nights: true, weekdays: true, runs: true, habitgrid: false, points: false, daytypes: false }
+    },
+    range: 30
+  });
 
-  const HABITS = [
-    ['wake', 'Up at 08:30 without the phone', false],
-    ['p2', 'Admin finished before free time', false],
-    ['sm', 'Social media under 30 minutes', true],
-    ['cut', 'Devices off at 23:00', true]
-  ];
+  const LEGACY_PTS = { s_bath: 15, s_dress: 15, s_bf: 20, s_plan: 35, p3_hobby: 40, p3_zero: 50, p4_cut: 50, p4_duties: 40, p4_lock: 60, p4_sleep: 40, med_wake: 30, med_sun: 25, e_door: 30, e_dog: 30, e_hyg: 30, e_phone: 50, e_sleep: 40, f_wipe: 30, f_p2: 50, f_fix: 40 };
+  const START_PTS = 20, TASK_PTS = 45, HABIT_PTS = 50, LEVEL_SIZE = 500;
 
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pad2 = (n) => String(n).padStart(2, '0');
   const hm = (ts) => { const d = new Date(ts); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+  const uid = () => 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const isDate = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
 
-  // A "day" runs 05:00 to 04:59, so 00:15 still belongs to the previous day.
   function logicalDay(d = new Date()) {
     const x = new Date(d.getTime() - 5 * 3600e3);
     return `${x.getFullYear()}-${pad2(x.getMonth() + 1)}-${pad2(x.getDate())}`;
   }
+  function parseDay(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); }
+  function addDays(s, n) { const d = parseDay(s); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+  function shortDay(s) { return parseDay(s).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); }
+  function longDay(s) { return parseDay(s).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); }
   function isNight(d = new Date()) { const h = d.getHours(); return h >= 23 || h < 5; }
-  function freshTimers() { const o = {}; for (const k in TIMERS) o[k] = { rem: TIMERS[k].min * 60 }; return o; }
+  function fmtDur(min) {
+    if (!min) return '';
+    const h = Math.floor(min / 60), m = min % 60;
+    return h && m ? `${h} h ${m} min` : h ? `${h} h` : `${m} min`;
+  }
+  function fmtHours(min) { return min >= 60 ? `${(min / 60).toFixed(min % 60 ? 1 : 0)} h` : `${Math.round(min)} min`; }
 
   // ---------- State ----------
+  function cleanItem(x) {
+    if (!x || typeof x !== 'object' || typeof x.label !== 'string') return null;
+    const id = typeof x.id === 'string' && /^[a-z0-9_]{1,30}$/.test(x.id) ? x.id : uid();
+    const it = { id, label: x.label.slice(0, 90) };
+    if (typeof x.min === 'number' && isFinite(x.min) && x.min > 0) it.min = clamp(Math.round(x.min), 1, 600);
+    if (x.optional) it.optional = true;
+    if (['plan', 'hobby', 'fix', 'sleep'].includes(x.flag)) it.flag = x.flag;
+    return it;
+  }
+
+  function sanitizeCfg(raw) {
+    const d = DEFAULT_CFG();
+    if (!raw || typeof raw !== 'object') return d;
+    const cfg = d;
+    if (raw.lists && typeof raw.lists === 'object') {
+      for (const k of Object.keys(LISTS)) {
+        if (Array.isArray(raw.lists[k])) {
+          const seen = new Set();
+          cfg.lists[k] = raw.lists[k].map(cleanItem).filter((it) => it && !seen.has(it.id) && seen.add(it.id)).slice(0, 20);
+        }
+      }
+    }
+    if (Array.isArray(raw.adminDefaults)) cfg.adminDefaults = raw.adminDefaults.filter((t) => t && typeof t.text === 'string' && t.text.trim()).slice(0, 30).map((t) => ({ tag: t.tag === 'ADMIN' ? 'ADMIN' : 'STUDY', text: t.text.trim().slice(0, 200) }));
+    if (Array.isArray(raw.habits)) {
+      const seen = new Set();
+      cfg.habits = raw.habits.filter((h) => h && typeof h.label === 'string').slice(0, 12).map((h) => {
+        let id = typeof h.id === 'string' && /^[a-z0-9_]{1,30}$/.test(h.id) ? h.id : uid();
+        while (seen.has(id)) id = uid();
+        seen.add(id);
+        const when = typeof h.when === 'string' && /^(day|checkin|morning|auto-admin|item:[a-z0-9_]{1,30})$/.test(h.when) ? h.when : 'day';
+        return { id, label: h.label.slice(0, 90), when };
+      });
+    }
+    if (typeof raw.target === 'number') cfg.target = clamp(Math.round(raw.target / 5) * 5, 50, 100);
+    if ([0.1, 0.2, 0.33].includes(raw.alpha)) cfg.alpha = raw.alpha;
+    if (raw.missed === 'skip' || raw.missed === 'zero') cfg.missed = raw.missed;
+    if (typeof raw.breakMin === 'number') cfg.breakMin = clamp(Math.round(raw.breakMin), 1, 30);
+    if (typeof raw.smMin === 'number') cfg.smMin = clamp(Math.round(raw.smMin), 5, 180);
+    if (raw.stats && Array.isArray(raw.stats.order)) {
+      const known = d.stats.order;
+      const order = raw.stats.order.filter((k) => known.includes(k));
+      known.forEach((k) => { if (!order.includes(k)) order.push(k); });
+      cfg.stats.order = order;
+      if (raw.stats.on && typeof raw.stats.on === 'object') for (const k of known) if (k in raw.stats.on) cfg.stats.on[k] = !!raw.stats.on[k];
+    }
+    if ([7, 30, 90, 0].includes(raw.range)) cfg.range = raw.range;
+    return cfg;
+  }
+
+  function cleanHist(h) {
+    if (typeof h === 'number') return isFinite(h) && h >= 0 && h <= 100 ? { d: null, p: Math.round(h) } : null;
+    if (!h || typeof h !== 'object' || typeof h.p !== 'number' || !isFinite(h.p)) return null;
+    const e = { d: isDate(h.d) ? h.d : null, p: clamp(Math.round(h.p), 0, 100) };
+    if (JOURNEY[h.mode]) e.mode = h.mode;
+    if (['normal', 'late', 'out'].includes(h.night)) e.night = h.night;
+    if (h.h && typeof h.h === 'object') { e.h = {}; for (const k of Object.keys(h.h)) if (/^[a-z0-9_]{1,30}$/.test(k)) e.h[k] = !!h.h[k]; }
+    if (typeof h.pts === 'number' && isFinite(h.pts)) e.pts = Math.max(0, Math.round(h.pts));
+    if (Array.isArray(h.blocks)) e.blocks = h.blocks.filter((b) => b && typeof b.m === 'number').slice(0, 20).map((b) => ({ l: String(b.l || '').slice(0, 90), m: clamp(Math.round(b.m), 1, 600), d: !!b.d }));
+    const pair = (o) => (o && typeof o.done === 'number' && typeof o.total === 'number' ? { done: Math.max(0, Math.round(o.done)), total: Math.max(0, Math.round(o.total)) } : undefined);
+    if (pair(h.tasks)) e.tasks = pair(h.tasks);
+    if (pair(h.n)) e.n = pair(h.n);
+    if (typeof h.sleep === 'boolean') e.sleep = h.sleep;
+    return e;
+  }
+
   function sanitize(raw) {
     raw = raw && typeof raw === 'object' ? raw : {};
-    const timers = freshTimers();
+    const cfg = sanitizeCfg(raw.cfg);
+    const timers = { text: { rem: cfg.breakMin * 60 }, sm30: { rem: cfg.smMin * 60 } };
     if (raw.timers && typeof raw.timers === 'object') {
       for (const k in timers) {
         const r = raw.timers[k] && raw.timers[k].rem;
-        if (typeof r === 'number' && isFinite(r) && r >= 0) timers[k].rem = Math.min(TIMERS[k].min * 60, Math.floor(r));
+        const max = k === 'text' ? cfg.breakMin * 60 : cfg.smMin * 60;
+        if (typeof r === 'number' && isFinite(r) && r >= 0) timers[k].rem = Math.min(max, Math.floor(r));
       }
     }
     const m = raw.mode ?? raw.scenario;
-    const mode = JOURNEY[m] ? m : 'normal';
-
     const checks = {};
-    if (raw.checks && typeof raw.checks === 'object') {
-      for (const k of Object.keys(raw.checks)) if (/^[a-z0-9_]{1,30}$/.test(k)) checks[k] = !!raw.checks[k];
-    }
+    if (raw.checks && typeof raw.checks === 'object') for (const k of Object.keys(raw.checks)) if (/^[a-z0-9_]{1,30}$/.test(k)) checks[k] = !!raw.checks[k];
 
     const src = Array.isArray(raw.tasks) ? raw.tasks : Array.isArray(raw.p2) ? raw.p2 : null;
     const seen = new Set();
@@ -760,48 +1026,46 @@
           seen.add(id);
           return { id, tag: x.tag === 'ADMIN' ? 'ADMIN' : 'STUDY', text: x.text.trim().slice(0, 200), done: !!x.done };
         })
-      : [
-          { id: 1, tag: 'STUDY', text: 'Extra aerospace problem set', done: false },
-          { id: 2, tag: 'ADMIN', text: 'Inbox and logistics', done: false }
-        ];
+      : cfg.adminDefaults.map((t, i) => ({ id: Date.now() + i, tag: t.tag, text: t.text, done: false }));
 
-    const isDate = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
-    const history = Array.isArray(raw.history)
-      ? raw.history
-          .map((h) => (typeof h === 'number' ? { d: null, p: h } : h && typeof h.p === 'number' ? { d: isDate(h.d) ? h.d : null, p: h.p } : null))
-          .filter((h) => h && isFinite(h.p) && h.p >= 0 && h.p <= 100)
-          .map((h) => ({ d: h.d, p: Math.round(h.p) }))
-          .slice(-60)
-      : [];
-
+    const history = Array.isArray(raw.history) ? raw.history.map(cleanHist).filter(Boolean).slice(-400) : [];
     const n = raw.notes || {};
     const str = (v) => (typeof v === 'string' ? v.slice(0, 5000) : '');
 
     let run = null;
-    if (raw.run && TIMERS[raw.run.key] && typeof raw.run.endsAt === 'number' && isFinite(raw.run.endsAt)) {
-      if (raw.run.endsAt > Date.now()) run = { key: raw.run.key, endsAt: Math.min(raw.run.endsAt, Date.now() + TIMERS[raw.run.key].min * 60e3) };
+    if (raw.run && timers[raw.run.key] && typeof raw.run.endsAt === 'number' && isFinite(raw.run.endsAt)) {
+      const max = raw.run.key === 'text' ? cfg.breakMin * 60e3 : cfg.smMin * 60e3;
+      if (raw.run.endsAt > Date.now()) run = { key: raw.run.key, endsAt: Math.min(raw.run.endsAt, Date.now() + max) };
       else timers[raw.run.key].rem = 0;
     }
-
     const since = {};
     if (raw.since && typeof raw.since === 'object') for (const k of ['p1', 'p2', 'med', 'half']) if (typeof raw.since[k] === 'number' && isFinite(raw.since[k])) since[k] = raw.since[k];
 
+    const habits = {};
+    if (raw.habits && typeof raw.habits === 'object') for (const k of Object.keys(raw.habits)) if (/^[a-z0-9_]{1,30}$/.test(k)) habits[k] = !!raw.habits[k];
+
+    const hnames = {};
+    if (raw.hnames && typeof raw.hnames === 'object') for (const k of Object.keys(raw.hnames)) if (/^[a-z0-9_]{1,30}$/.test(k) && typeof raw.hnames[k] === 'string') hnames[k] = raw.hnames[k].slice(0, 90);
+    cfg.habits.forEach((h) => { hnames[h.id] = h.label; });
+
     const xpRaw = typeof raw.xp === 'number' ? raw.xp : raw.bankedXp;
     return {
-      v: 3,
-      mode,
+      v: 4,
+      mode: JOURNEY[m] ? m : 'normal',
       checks,
       tasks,
-      habits: { sm: !!raw.habits?.sm, p2: !!raw.habits?.p2, wake: !!raw.habits?.wake, cut: !!raw.habits?.cut },
+      habits,
       history,
+      hnames,
       notes: { events: str(n.events), hobby: str(n.hobby), review: str(n.review), adj: str(n.adj), trigger: str(n.trigger), fix: str(n.fix) },
       timers,
       run,
-      last: TIMERS[raw.last] ? raw.last : run ? run.key : null,
+      last: timers[raw.last] ? raw.last : run ? run.key : null,
       since,
       xp: typeof xpRaw === 'number' && isFinite(xpRaw) && xpRaw >= 0 ? Math.floor(xpRaw) : 0,
       sound: raw.sound !== false,
-      day: isDate(raw.day) ? raw.day : logicalDay()
+      day: isDate(raw.day) ? raw.day : logicalDay(),
+      cfg
     };
   }
 
@@ -809,7 +1073,7 @@
     try {
       const cur = localStorage.getItem(KEY);
       if (cur) return sanitize(JSON.parse(cur));
-      for (const k of OLD_KEYS) { // carries tasks, notes, history and level over from earlier versions
+      for (const k of OLD_KEYS) {
         const v = localStorage.getItem(k);
         if (v) return sanitize(JSON.parse(v));
       }
@@ -825,28 +1089,74 @@
   let lastLevel = null;
   let popKey = null;
   let newTag = 'STUDY';
-  let ci = null; // morning check-in answers, kept until "Start today"
+  let ci = null;
+  let taskEdit = false;
+  let pageStack = [];
 
-  // ---------- Points and level ----------
+  // ---------- Config helpers ----------
+  const L = (k) => S.cfg.lists[k] || [];
+  function itemById(id) { for (const k in S.cfg.lists) { const it = S.cfg.lists[k].find((x) => x.id === id); if (it) return it; } return null; }
+  function pointsFor(it) {
+    if (!it) return 0;
+    if (it.min) return Math.max(25, Math.round((it.min * 5) / 3 / 5) * 5);
+    return LEGACY_PTS[it.id] ?? 25;
+  }
+  function tmin(k) { return k === 'text' ? S.cfg.breakMin : S.cfg.smMin; }
+  function itemLabel(it) {
+    let l = it.label;
+    if (it.flag === 'hobby' && S.notes.hobby) l = `${it.label}: ${S.notes.hobby}`;
+    return it.min ? `${l}, ${fmtDur(it.min)}` : l;
+  }
+  function phaseSub(ph) {
+    if (ph === 'p1') {
+      const items = L('p1');
+      if (!items.length) return 'No deep work blocks set up.';
+      return items.map((i) => (i.min ? `${fmtDur(i.min)} ${i.label.charAt(0).toLowerCase() + i.label.slice(1)}` : i.label)).join(' and ') + '.';
+    }
+    if (ph === 'p3') return `Hobbies, texting, up to ${S.cfg.smMin} min of social media. No games, no studying.`;
+    if (ph === 'free') return `Up to ${S.cfg.smMin} min of social media. No games, no extra studying.`;
+    return PHASES[ph].sub;
+  }
+
+  // ---------- Habits ----------
+  function habitValue(h) {
+    if (h.when.startsWith('item:')) return !!S.checks[h.when.slice(5)];
+    return !!S.habits[h.id];
+  }
+  function habitPct() {
+    const hs = S.cfg.habits;
+    if (!hs.length) return 0;
+    return Math.round((hs.filter(habitValue).length / hs.length) * 100);
+  }
+  function setHabitAuto() {
+    if (S.mode === 'normal' && complete('p1') && complete('p2')) S.cfg.habits.filter((h) => h.when === 'auto-admin').forEach((h) => { S.habits[h.id] = true; });
+  }
+  function whenText(h) {
+    if (h.when === 'day') return 'Ticked during the day';
+    if (h.when === 'checkin') return 'Ticked in tomorrow’s check-in';
+    if (h.when === 'morning') return 'Ticked in the morning check-in';
+    if (h.when === 'auto-admin') return 'Automatic when admin is done before free time';
+    const it = itemById(h.when.slice(5));
+    return it ? `Follows “${it.label}”` : 'Follows a checklist item that was removed';
+  }
+
+  // ---------- Points ----------
   function dayPoints() {
     let p = 0;
-    for (const k in WEIGHTS) if (S.checks[k]) p += WEIGHTS[k];
+    for (const k of Object.keys(S.cfg.lists)) for (const it of S.cfg.lists[k]) if (S.checks[it.id]) p += pointsFor(it);
+    if (S.checks.s_teeth) p += START_PTS;
     p += S.tasks.filter((t) => t.done).length * TASK_PTS;
-    p += Object.values(S.habits).filter(Boolean).length * HABIT_PTS;
+    p += S.cfg.habits.filter(habitValue).length * HABIT_PTS;
     return p;
   }
-  function habitPct() { return Math.round((Object.values(S.habits).filter(Boolean).length / 4) * 100); }
 
   // ---------- Phase logic ----------
   function complete(ph) {
-    const c = S.checks;
-    if (ph === 'setup') return !!c.s_teeth;
+    if (ph === 'setup') return !!S.checks.s_teeth;
     if (ph === 'p2') return S.tasks.length > 0 && S.tasks.every((t) => t.done);
-    if (ph === 'half') return ['f_wipe', 'f_gym', 'f_study', 'f_p2'].every((k) => c[k]);
     if (ph === 'free' || ph === 'p3' || ph === 'night') return false;
-    return (ITEMS[ph] || []).every(([k]) => c[k]);
+    return L(ph).filter((i) => !i.optional).every((i) => S.checks[i.id]);
   }
-
   function currentPhase() {
     if (isNight()) return 'night';
     if (S.day !== logicalDay()) return 'checkin';
@@ -856,7 +1166,6 @@
     }
     return 'free';
   }
-
   function shownPhase() {
     const cur = currentPhase();
     if (cur === 'checkin' || cur === 'night') { view = null; return cur; }
@@ -864,7 +1173,6 @@
     view = null;
     return cur;
   }
-
   function lockedReason(ph) {
     if (ph === 'p3' && !(complete('p1') && complete('p2'))) return 'Free time unlocks once deep work and every admin task are done.';
     if (ph === 'free' && S.mode === 'A' && !complete('med')) return 'Free time unlocks once the recovery steps are done.';
@@ -872,11 +1180,8 @@
     return null;
   }
 
-  function setHabitAuto() {
-    if (S.mode === 'normal' && complete('p1') && complete('p2')) S.habits.p2 = true;
-  }
-
-  // ---------- Timers (only used while the phone is in hand) ----------
+  // ---------- Timers (only while the phone is in hand) ----------
+  const TLABEL = { text: 'Text break', sm30: 'Social media' };
   function remaining(k) {
     if (S.run && S.run.key === k) return Math.max(0, Math.ceil((S.run.endsAt - Date.now()) / 1000));
     return S.timers[k].rem;
@@ -889,7 +1194,7 @@
   function startTimer(k) {
     if (S.run && S.run.key !== k) pauseTimer(true);
     let rem = S.timers[k].rem;
-    if (rem <= 0) rem = TIMERS[k].min * 60;
+    if (rem <= 0) rem = tmin(k) * 60;
     S.run = { key: k, endsAt: Date.now() + rem * 1000 };
     S.last = k;
     save();
@@ -907,7 +1212,7 @@
   function resetTimer(k) {
     if (!k) return;
     if (S.run && S.run.key === k) S.run = null;
-    S.timers[k].rem = TIMERS[k].min * 60;
+    S.timers[k].rem = tmin(k) * 60;
     if (S.last === k) S.last = null;
     save();
     renderToday();
@@ -921,12 +1226,12 @@
     tone([659, 784, 988]);
     buzz([200, 100, 200]);
     if (k === 'text') { toast('Break over. Phone out of the room.', 4200); resetTimer('text'); }
-    else toast('30 minutes of social media used. Close the apps.', 4200);
+    else toast(`${S.cfg.smMin} minutes of social media used. Close the apps.`, 4200);
     renderToday();
     renderTimers();
   }
   function timerBtn(k, label) {
-    return `<button type="button" class="tbtn" data-action="timer" data-timer="${k}" aria-label="${esc(TIMERS[k].label)} timer, start or pause">
+    return `<button type="button" class="tbtn" data-action="timer" data-timer="${k}" aria-label="${esc(TLABEL[k])} timer, start or pause">
       <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>
       <svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
       <span data-tdisp="${k}">${fmt(remaining(k))}</span></button>${label ? `<span>${label}</span>` : ''}`;
@@ -946,13 +1251,13 @@
     const k = S.run ? S.run.key : S.last;
     const r = k ? remaining(k) : 0;
     const onToday = tab === 'today' && k === 'text';
-    const show = k && !onToday && currentPhase() !== 'night' && (S.run || (r > 0 && r < TIMERS[k].min * 60));
+    const show = k && !onToday && currentPhase() !== 'night' && (S.run || (r > 0 && r < tmin(k) * 60));
     pill.hidden = !show;
     if (show) {
-      $('#tpill-label').textContent = S.run ? TIMERS[k].label : `${TIMERS[k].label}, paused`;
+      $('#tpill-label').textContent = S.run ? TLABEL[k] : `${TLABEL[k]}, paused`;
       $('#tpill-time').textContent = fmt(r);
       $('#tpill-toggle').textContent = S.run ? 'Pause' : 'Resume';
-      $('#tpill-fill').style.width = `${100 - (r / (TIMERS[k].min * 60)) * 100}%`;
+      $('#tpill-fill').style.width = `${100 - (r / (tmin(k) * 60)) * 100}%`;
     }
   }
 
@@ -1008,7 +1313,6 @@
     FX.burst(window.innerWidth / 2, window.innerHeight * 0.36 + 20, h.color || '#F5D58A', 60, 5.5);
     setTimeout(nextHerald, 2300);
   }
-
   function floatPts(n, x, y) {
     if (!n) return;
     const el = document.createElement('div');
@@ -1116,19 +1420,81 @@
     return { burst };
   })();
 
+  // ---------- Momentum ----------
+  // Each closed day pulls momentum part of the way toward that day's habit score.
+  function momentum() {
+    const a = S.cfg.alpha;
+    const undated = S.history.filter((h) => !h.d);
+    const map = new Map(S.history.filter((h) => h.d).map((h) => [h.d, h]));
+    const dates = [...map.keys()].sort();
+    let m = null;
+    const series = [];
+    for (const h of undated) m = m === null ? h.p * a : m + a * (h.p - m);
+    if (dates.length) {
+      const end = addDays(S.day, -1);
+      for (let d = dates[0]; d <= end; d = addDays(d, 1)) {
+        const e = map.get(d);
+        let score;
+        if (e) score = e.p; else if (S.cfg.missed === 'zero') score = 0; else { if (m !== null) series.push({ d, v: m, gap: true }); continue; }
+        m = m === null ? score * a : m + a * (score - m);
+        series.push({ d, v: m, gap: !e });
+      }
+    }
+    return { m, series };
+  }
+  function momentumTier(m, delta) {
+    if (m === null) return 'Not started';
+    if (m >= 80) return 'Strong';
+    if (m >= 60) return delta < -4 ? 'Slipping' : 'Steady';
+    if (m >= 35) return delta > 3 ? 'Building' : delta < -3 ? 'Slipping' : 'Mixed';
+    return delta > 3 ? 'Building' : 'Low';
+  }
+  function flameColor(m) {
+    if (m === null) return '#6E6A82';
+    if (m >= 80) return '#F5D58A';
+    if (m >= 60) return '#E9B860';
+    if (m >= 35) return '#E08A4E';
+    return '#B4626E';
+  }
+  function momentumInfo() {
+    const { m, series } = momentum();
+    const prev = series.length > 7 ? series[series.length - 8].v : series.length ? series[0].v : null;
+    const delta = m !== null && prev !== null ? Math.round(m - prev) : 0;
+    const a = S.cfg.alpha;
+    return {
+      m, series, delta,
+      tier: momentumTier(m, delta),
+      up: m === null ? Math.round(100 * a) : Math.round(m + a * (100 - m)),
+      down: m === null ? 0 : Math.round(m - a * m)
+    };
+  }
+  function deltaHtml(d, unit = '', label = '') {
+    if (!d) return `<span class="delta flat">No change${label}</span>`;
+    return `<span class="delta ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}${unit}${label}</span>`;
+  }
+  function momentumRing(m) {
+    const C = 2 * Math.PI * 38;
+    const f = m === null ? 0 : m / 100;
+    return `<div class="mom-ring"><svg viewBox="0 0 86 86"><circle class="bgc" cx="43" cy="43" r="38"/><circle class="fgc" cx="43" cy="43" r="38" stroke-dasharray="${(f * C).toFixed(1)} ${C.toFixed(1)}"/></svg><b>${m === null ? '–' : Math.round(m)}</b></div>`;
+  }
+
   // ---------- HUD ----------
   let auraFront = 'A';
   let zonePhase = null;
-
   function renderHud() {
     const total = S.xp + dayPoints();
     const lvl = Math.floor(total / LEVEL_SIZE) + 1;
     const into = total % LEVEL_SIZE;
     $('#lvl-num').textContent = lvl;
-    $('#lvl-label').textContent = `Level ${lvl}, ${into} of ${LEVEL_SIZE}`;
+    $('#lvl-label').textContent = `Level ${lvl}`;
     $('#lvl-fill').style.width = `${(into / LEVEL_SIZE) * 100}%`;
-    if (lastLevel !== null && lvl > lastLevel) { herald(`Level ${lvl}`, 'Keep the streak going.'); tone([523, 659, 784, 1047], 'triangle'); }
+    $('#lvl-fill').parentElement.title = `${into} of ${LEVEL_SIZE} points to level ${lvl + 1}`;
+    if (lastLevel !== null && lvl > lastLevel) { herald(`Level ${lvl}`, 'Keep it going.'); tone([523, 659, 784, 1047]); }
     lastLevel = lvl;
+    const mi = momentumInfo();
+    $('#mom-num').textContent = mi.m === null ? '–' : Math.round(mi.m);
+    $('#mchip').setAttribute('aria-label', `Momentum ${mi.m === null ? 'not started' : Math.round(mi.m)}, open statistics`);
+    document.documentElement.style.setProperty('--flame', flameColor(mi.m));
     renderClock();
   }
 
@@ -1155,17 +1521,12 @@
       BG.set(P.fx, P.glow, P.glow2);
       zonePhase = ph;
     }
-    $('#phase-sub').textContent = P.sub;
+    $('#phase-sub').textContent = phaseSub(ph);
     renderJourney();
   }
 
-  // Journey path
   let wispF = 0, wispAnim = null;
-  function pathPoint(f) {
-    const p = $('#jpath');
-    const L = p.getTotalLength();
-    return p.getPointAtLength(Math.max(0, Math.min(1, f)) * L);
-  }
+  function pathPoint(f) { const p = $('#jpath'); return p.getPointAtLength(clamp(f, 0, 1) * p.getTotalLength()); }
   function fracFor(i, n) { return n === 1 ? 0.5 : 0.02 + (i / (n - 1)) * 0.96; }
   function placeWisp(f) { const pt = pathPoint(f); $('#wisp').setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`); }
   function moveWisp(to) {
@@ -1175,14 +1536,12 @@
     const start = performance.now(), dur = 1400;
     const step = (now) => {
       const p = Math.min(1, (now - start) / dur);
-      const e = 1 - Math.pow(1 - p, 3);
-      wispF = from + (to - from) * e;
+      wispF = from + (to - from) * (1 - Math.pow(1 - p, 3));
       placeWisp(wispF);
       if (p < 1) wispAnim = requestAnimationFrame(step);
     };
     wispAnim = requestAnimationFrame(step);
   }
-
   function renderJourney() {
     const phases = JOURNEY[S.mode];
     const n = phases.length;
@@ -1201,13 +1560,12 @@
         <text y="21" text-anchor="middle">${esc(PHASES[ph].short)}</text></g>`;
     });
     $('#jnodes').innerHTML = html;
-    const L = $('#jpath').getTotalLength();
+    const Ln = $('#jpath').getTotalLength();
     const f = ci2 < 0 ? 0 : fracFor(ci2, n);
-    $('#jprog').style.strokeDasharray = `${(f * L).toFixed(1)} ${L.toFixed(1)}`;
+    $('#jprog').style.strokeDasharray = `${(f * Ln).toFixed(1)} ${Ln.toFixed(1)}`;
     $('#wisp').style.display = ci2 < 0 ? 'none' : '';
     moveWisp(f);
   }
-
   function renderClock() {
     const now = new Date();
     $('#date').textContent = now.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
@@ -1228,36 +1586,38 @@
 
   // ---------- Today ----------
   const gem = '<span class="gem" aria-hidden="true"></span>';
-
   function checkRow(key, label, opts = {}) {
     const on = opts.checked !== undefined ? opts.checked : !!S.checks[key];
     const attr = opts.attr || `data-check="${key}"`;
-    const pts = opts.pts !== undefined ? opts.pts : WEIGHTS[key];
+    const pts = opts.pts !== undefined ? opts.pts : pointsFor(itemById(key));
     return `<li class="row ${on ? 'done' : ''} ${opts.disabled ? 'locked' : ''} ${popKey === (opts.pop || key) ? 'pop' : ''}">
       <label class="row-main"><input type="checkbox" ${attr} ${on ? 'checked' : ''} ${opts.disabled ? 'disabled' : ''} />${gem}
-      <span class="row-text">${opts.html || esc(label)}${opts.note ? `<small class="note">${esc(opts.note)}</small>` : ''}</span></label>
+      <span class="row-text"><span class="lt">${opts.html || esc(label)}</span>${opts.note ? `<small class="note">${esc(opts.note)}</small>` : ''}</span></label>
       ${opts.extra || ''}${pts ? `<span class="pts">+${pts}</span>` : ''}</li>`;
   }
 
   function checkinHtml() {
-    if (!ci) ci = { night: 'normal', checks: {}, sm: false, wake: false, reset: false };
-    const items = ci.night === 'normal' ? NIGHT_ITEMS : ci.night === 'late' ? LATE_ITEMS : [];
+    if (!ci) ci = { night: 'normal', checks: {}, h: {}, reset: false };
+    const items = ci.night === 'normal' ? L('night') : ci.night === 'late' ? L('late') : [];
     const seg = [['normal', 'Normal night'], ['late', 'Home after 23:00'], ['out', 'Night out']]
       .map(([v, l]) => `<button type="button" data-action="ci-night" data-v="${v}" aria-pressed="${ci.night === v}">${l}</button>`).join('');
-    let nightBody = items.length
-      ? `<ul class="list">${items.map(([k, l]) => checkRow(k, l, { attr: `data-ci="${k}"`, checked: !!ci.checks[k], pop: 'ci:' + k })).join('')}</ul>`
-      : `<p class="lede">Today switches to the night-out plan: up by 13:30, 10 min of sunlight, 1.5 h study and 45 min light gym. Then the day is free.</p>`;
+    const nightBody = items.length
+      ? `<ul class="list">${items.map((it) => checkRow(it.id, it.label, { attr: `data-ci="${it.id}"`, checked: !!ci.checks[it.id], pop: 'ci:' + it.id })).join('')}</ul>`
+      : ci.night === 'out'
+        ? `<p class="lede">Today switches to the night-out plan: ${esc(L('med').map((i) => itemLabel(i).charAt(0).toLowerCase() + itemLabel(i).slice(1)).join(', '))}. Then the day is free.</p>`
+        : '<p class="lede">No steps set up for this. Add them in Menu, then Tasks and phases.</p>';
+    const yHabits = S.cfg.habits.filter((h) => h.when === 'checkin');
+    const mHabits = ci.night === 'out' ? [] : S.cfg.habits.filter((h) => h.when === 'morning');
+    const hRow = (h) => checkRow('h_' + h.id, h.label, { attr: `data-cih="${h.id}"`, checked: !!ci.h[h.id], pts: HABIT_PTS, pop: 'cih:' + h.id });
     return `
       <div class="panel pad"><h3>Last night</h3>
         <div class="seg wide" role="group" aria-label="How last night went">${seg}</div>
         ${nightBody}
       </div>
-      <div class="panel pad"><h3>Yesterday</h3><ul class="list">
-        ${checkRow('ci_sm', 'Social media under 30 minutes', { attr: 'data-cih="sm"', checked: ci.sm, pts: HABIT_PTS, pop: 'cih:sm' })}
-      </ul></div>
+      ${yHabits.length ? `<div class="panel pad"><h3>Yesterday</h3><ul class="list">${yHabits.map(hRow).join('')}</ul></div>` : ''}
       ${ci.night === 'out' ? '' : `<div class="panel pad"><h3>This morning</h3><ul class="list">
-        ${checkRow('ci_wake', 'Up at 08:30 without the phone', { attr: 'data-cih="wake"', checked: ci.wake, pts: HABIT_PTS, pop: 'cih:wake' })}
-        ${checkRow('ci_reset', '', { attr: 'data-cih="reset"', checked: ci.reset, pts: 0, html: 'Make today a reset day<small class="note">If the last two days went off track</small>', pop: 'cih:reset' })}
+        ${mHabits.map(hRow).join('')}
+        ${checkRow('ci_reset', '', { attr: 'data-cireset="1"', checked: ci.reset, pts: 0, html: 'Make today a reset day<small class="note">If the last two days went off track</small>', pop: 'cireset' })}
       </ul></div>`}
       <button class="btn primary big" data-action="ci-commit">Start today</button>
       <p class="center" style="margin-top:12px"><button class="link" data-action="copy-yesterday">Copy yesterday for the notebook</button></p>`;
@@ -1291,7 +1651,7 @@
       <p>Tick things off when you pick the phone up for a text break or when a block is done.</p>
       ${onBreak
         ? `<div class="break"><span>Text break</span><b data-tdisp="text">${fmt(remaining('text'))}</b></div><button class="btn" data-action="break-end" style="width:100%">Phone away now</button>`
-        : `<button class="btn" data-action="break" style="width:100%">Take a 5-min text break</button>`}
+        : `<button class="btn" data-action="break" style="width:100%">Take a ${S.cfg.breakMin}-min text break</button>`}
     </div>`;
   }
 
@@ -1299,7 +1659,6 @@
     const body = $('#today-body');
     const cur = currentPhase();
     const ph = shownPhase();
-
     if (cur === 'checkin') { body.innerHTML = checkinHtml(); popKey = null; return; }
     if (cur === 'night') { body.innerHTML = nightHtml(false); popKey = null; return; }
 
@@ -1311,9 +1670,7 @@
     const lock = lockedReason(ph);
     if (lock) html += `<div class="banner warn">${esc(lock)}</div>`;
     const mins = new Date().getHours() * 60 + new Date().getMinutes();
-    if (!view && (ph === 'p3' || ph === 'free') && mins >= 22 * 60 + 30) {
-      html += `<div class="banner soon">Wind-down starts at 23:00. Close the app before then; tonight gets ticked off in tomorrow’s check-in.</div>`;
-    }
+    if (!view && (ph === 'p3' || ph === 'free') && mins >= 22 * 60 + 30) html += `<div class="banner soon">Wind-down starts at 23:00. Close the app before then; tonight gets ticked off in tomorrow’s check-in.</div>`;
     if (PHASES[ph].away && !view) html += awayHtml(ph);
 
     let list = '';
@@ -1324,13 +1681,13 @@
     } else if (ph === 'free') {
       list = `<li class="empty">${lock ? 'Finish the steps before this to unlock it.' : 'Nothing to tick here. Enjoy it, and keep an eye on the social media timer.'}</li>`;
     } else {
-      list = (ITEMS[ph] || []).map(([k, l, o]) => {
-        if (k === 'p3_hobby') l = S.notes.hobby ? `Hobby: ${S.notes.hobby}` : 'Planned hobby';
+      const items = L(ph);
+      list = items.length ? items.map((it) => {
         let extra = '';
-        if (o && o.plan) extra = `<button class="link" data-action="tab" data-tab="plan">Open</button>`;
-        if (o && o.fix) extra = `<button class="link" data-action="open-rule" data-rule="F">Write it</button>`;
-        return checkRow(k, l, { disabled: !!lock, extra });
-      }).join('');
+        if (it.flag === 'plan') extra = `<button class="link" data-action="tab" data-tab="plan">Open</button>`;
+        if (it.flag === 'fix') extra = `<button class="link" data-action="open-rule" data-rule="F">Write it</button>`;
+        return checkRow(it.id, itemLabel(it), { disabled: !!lock, extra, note: it.optional ? 'Optional' : '' });
+      }).join('') : `<li class="empty">Nothing set up for this phase. Add items in Menu, then Tasks and phases.</li>`;
     }
     html += `<div class="panel"><ul class="list">${list}</ul></div>`;
 
@@ -1353,19 +1710,44 @@
     popKey = null;
   }
 
-  // ---------- Plan / Rules / Log ----------
+  // ---------- Plan ----------
+  const ICON = {
+    up: '<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',
+    down: '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+    del: '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>',
+    star: '<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>'
+  };
   function setIfIdle(id, val) {
     const el = document.getElementById(id);
     if (el && document.activeElement !== el && el.value !== val) el.value = val;
   }
+  function isDefaultTask(t) { return S.cfg.adminDefaults.some((d) => d.text === t.text && d.tag === t.tag); }
+
   function renderPlan() {
     setIfIdle('in-events', S.notes.events);
     setIfIdle('in-hobby', S.notes.hobby);
-    const list = S.tasks.map((t) => checkRow('task:' + t.id, '', {
-      attr: `data-task="${t.id}"`, checked: t.done, pts: 0,
-      html: `<span class="tag">${t.tag === 'ADMIN' ? 'Admin' : 'Study'}</span>${esc(t.text)}`,
-      extra: `<button class="icon-btn" data-action="remove-task" data-id="${t.id}" aria-label="Remove ${esc(t.text)}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`
-    })).join('');
+    const done = S.tasks.filter((t) => t.done).length;
+    $('#task-count').textContent = S.tasks.length ? `${done} of ${S.tasks.length} done. Free time unlocks when every task is ticked.` : 'Free time unlocks when every task here is ticked.';
+    $('#task-edit-btn').textContent = taskEdit ? 'Done' : 'Edit list';
+    let list;
+    if (taskEdit) {
+      list = S.tasks.map((t, i) => `<li class="ed-row" style="padding-left:12px;padding-right:8px">
+        <input class="input" value="${esc(t.text)}" data-tedit="${t.id}" aria-label="Task text" maxlength="200" />
+        <div class="ed-tools">
+          <button class="chip ${t.tag === 'ADMIN' ? 'on' : ''}" data-action="task-tag" data-id="${t.id}" aria-label="Switch between study and admin">${t.tag === 'ADMIN' ? 'Admin' : 'Study'}</button>
+          <button class="mini ${isDefaultTask(t) ? 'on' : ''}" data-action="task-star" data-id="${t.id}" aria-label="Add every morning" title="Add every morning">${ICON.star}</button>
+          <button class="mini" data-action="task-move" data-id="${t.id}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">${ICON.up}</button>
+          <button class="mini" data-action="task-move" data-id="${t.id}" data-dir="1" ${i === S.tasks.length - 1 ? 'disabled' : ''} aria-label="Move down">${ICON.down}</button>
+          <button class="mini" data-action="remove-task" data-id="${t.id}" aria-label="Delete task">${ICON.del}</button>
+        </div></li>`).join('');
+      if (S.tasks.some((t) => t.done)) list += `<li class="ed-row" style="padding:10px 12px"><button class="link" data-action="clear-done">Clear ticked tasks</button></li>`;
+    } else {
+      list = S.tasks.map((t) => checkRow('task:' + t.id, '', {
+        attr: `data-task="${t.id}"`, checked: t.done, pts: 0,
+        html: `<span class="tag">${t.tag === 'ADMIN' ? 'Admin' : 'Study'}</span>${esc(t.text)}`,
+        note: isDefaultTask(t) ? 'Every morning' : ''
+      })).join('');
+    }
     $('#task-list').innerHTML = list || '<li class="empty">Nothing on the list yet.</li>';
     document.querySelectorAll('.seg [data-tag]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tag === newTag)));
   }
@@ -1373,29 +1755,509 @@
     setIfIdle('in-trigger', S.notes.trigger);
     setIfIdle('in-fix', S.notes.fix);
   }
+
+  // ---------- Log ----------
+  function momCardHtml(compact) {
+    const mi = momentumInfo();
+    const txt = mi.m === null
+      ? '<p>Momentum starts after your first morning check-in closes a day.</p>'
+      : `<p>${deltaHtml(mi.delta, '', ' in 7 days')}</p><p>A day at 100% takes it to ${mi.up}. A day at 0% drops it to ${mi.down}.</p>`;
+    return `<div class="mom">${momentumRing(mi.m)}<div class="mom-txt"><strong>Momentum: ${esc(mi.tier)}</strong>${txt}</div></div>
+      ${compact ? `<p class="hint" style="margin:12px 0 0">Habits today so far: ${habitPct()}%. Target ${S.cfg.target}%.</p>` : ''}`;
+  }
   function renderLog() {
-    const pct = habitPct();
-    const all = [...S.history.map((h) => h.p)];
-    const avg = all.length ? Math.round(all.reduce((a, b) => a + b, 0) / all.length) : null;
-    $('#score-today').textContent = pct + '%';
-    $('#score-avg').textContent = avg === null ? '–' : avg + '%';
-    $('#score-avg-box').classList.toggle('good', avg !== null && avg >= 80);
-
-    const recent = S.history.slice(-13);
-    const dayLetter = (d) => (d ? new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'narrow' }) : '');
-    let bars = '';
-    for (let i = recent.length + 1; i < 14; i++) bars += '<div class="bar"></div>';
-    bars += recent.map((h) => `<div class="bar ${h.p >= 80 ? 'hit' : ''}" title="${h.d || ''} ${h.p}%"><i style="height:${Math.max(3, h.p)}%"></i><small>${dayLetter(h.d)}</small></div>`).join('');
-    bars += `<div class="bar today" title="Today so far ${pct}%"><i style="height:${Math.max(3, pct)}%"></i><small>Now</small></div>`;
-    $('#chart').innerHTML = `<div class="goal"><span>80%</span></div>${bars}${S.history.length ? '' : '<div class="chart-empty">Each day appears here after its morning check-in.</div>'}`;
-
-    $('#habit-list').innerHTML = HABITS.map(([k, label, later]) =>
-      checkRow('h_' + k, label, { attr: `data-habit="${k}"`, checked: !!S.habits[k], disabled: later, pts: HABIT_PTS, note: later ? 'Ticked in tomorrow’s check-in' : '', pop: 'h:' + k })).join('');
-
+    $('#mom-card').innerHTML = momCardHtml(true);
+    $('#habit-list').innerHTML = S.cfg.habits.length ? S.cfg.habits.map((h) => {
+      const later = h.when === 'checkin' || h.when.startsWith('item:');
+      return checkRow('h_' + h.id, h.label, { attr: `data-habit="${h.id}"`, checked: habitValue(h), disabled: later, pts: HABIT_PTS, note: whenText(h), pop: 'h:' + h.id });
+    }).join('') : '<li class="empty">No habits set up. Add some in Menu, then Habits.</li>';
     setIfIdle('in-review', S.notes.review);
     setIfIdle('in-adj', S.notes.adj);
-    $('#sound-switch').setAttribute('aria-checked', String(S.sound));
   }
+
+  // ---------- Statistics ----------
+  const STAT_CARDS = {
+    momentum: { name: 'Momentum', desc: 'Rolling score and where it’s heading' },
+    score: { name: 'Daily habit score', desc: 'Every day against your target' },
+    habits: { name: 'Each habit', desc: 'Success rate per habit, versus the period before' },
+    calendar: { name: 'Calendar', desc: 'Habit score by day of the week' },
+    deep: { name: 'Deep work', desc: 'Hours and blocks completed' },
+    admin: { name: 'Admin and study tasks', desc: 'Tasks done and days fully cleared' },
+    nights: { name: 'Nights', desc: 'Normal, late and nights out, and sleep on time' },
+    weekdays: { name: 'By weekday', desc: 'Which days go well' },
+    runs: { name: 'Runs and consistency', desc: 'Days in a row on target, check-ins kept' },
+    habitgrid: { name: 'Habit grid', desc: 'Every habit, every day' },
+    points: { name: 'Points', desc: 'Points earned per day' },
+    daytypes: { name: 'Day types', desc: 'Normal, recovery and reset days' }
+  };
+  const NIGHT_COL = { normal: '#d28e05', late: '#9887ef', out: '#00a888' };
+  const NIGHT_LBL = { normal: 'Normal night', late: 'Home after 23:00', out: 'Night out' };
+  const MODE_COL = { normal: '#d28e05', A: '#9887ef', F: '#00a888' };
+  const MODE_STAT_LBL = { normal: 'Normal', A: 'Recovery', F: 'Reset' };
+
+  function statWindow(range, offset = 0) {
+    const map = new Map(S.history.filter((h) => h.d).map((h) => [h.d, h]));
+    let end = addDays(S.day, -1);
+    let start;
+    if (range) { end = addDays(end, -range * offset); start = addDays(end, -(range - 1)); }
+    else { if (offset) return []; const ds = [...map.keys()].sort(); start = ds[0] || end; }
+    const out = [];
+    for (let d = start; d <= end; d = addDays(d, 1)) out.push({ d, e: map.get(d) || null });
+    return out;
+  }
+  const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+  const pctTxt = (v) => (v === null || isNaN(v) ? '–' : `${Math.round(v)}%`);
+
+  function barChart(vals, goal) {
+    const bars = vals.map((v) => {
+      if (v.v === null) return `<div class="b none" data-tip="${esc(v.tip)}" tabindex="0"><i></i></div>`;
+      return `<div class="b ${v.hit ? 'hit' : ''}" data-tip="${esc(v.tip)}" tabindex="0"><i style="height:${Math.max(2, v.v * 100).toFixed(1)}%"></i></div>`;
+    }).join('');
+    return `<div class="bars">${goal !== null && goal !== undefined ? `<div class="goal" style="bottom:${goal * 100}%"><span>${Math.round(goal * 100)}%</span></div>` : ''}${bars}</div>`;
+  }
+  function axis(days) { return days.length ? `<div class="axis"><span>${shortDay(days[0].d)}</span><span>${shortDay(days[days.length - 1].d)}</span></div>` : ''; }
+
+  const LC = {};
+  function lineChart(id, pts, target) {
+    LC[id] = pts;
+    if (pts.length < 2) return '<p class="stat-empty">A line appears after two days.</p>';
+    const n = pts.length;
+    const xy = pts.map((p, i) => [(i / (n - 1)) * 100, 100 - clamp(p.v, 0, 100)]);
+    const line = xy.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ');
+    const area = `${line} L100 100 L0 100 Z`;
+    return `<div class="lc" data-lc="${id}">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <line class="grid" x1="0" y1="50" x2="100" y2="50"/><line class="grid" x1="0" y1="100" x2="100" y2="100"/>
+        ${target ? `<line class="tgt" x1="0" y1="${100 - target}" x2="100" y2="${100 - target}"/>` : ''}
+        <path class="area" d="${area}"/><path class="line" d="${line}"/>
+      </svg><div class="lc-x"></div><div class="lc-dot"></div></div>
+      <div class="axis"><span>${shortDay(pts[0].d)}</span><span>${shortDay(pts[n - 1].d)}</span></div>`;
+  }
+
+  function statHead(k, right = '') {
+    return `<div class="stat-head"><h3>${esc(STAT_CARDS[k].name)}</h3>${right ? `<small>${right}</small>` : ''}</div>`;
+  }
+  const emptyCard = (k, msg) => `<div class="panel stat">${statHead(k)}<p class="stat-empty">${esc(msg)}</p></div>`;
+  function kpis(list) { return `<div class="kpis">${list.map(([b, s]) => `<div class="kpi"><b>${String(b).replace(/ (h|min)$/, ' <small>$1</small>')}</b><span>${s}</span></div>`).join('')}</div>`; }
+
+  function habitIdsIn(days) {
+    const ids = S.cfg.habits.map((h) => h.id);
+    days.forEach(({ e }) => e && e.h && Object.keys(e.h).forEach((k) => { if (!ids.includes(k)) ids.push(k); }));
+    return ids;
+  }
+  const hname = (id) => (S.cfg.habits.find((h) => h.id === id) || {}).label || S.hnames[id] || id;
+
+  function statCard(k, range) {
+    const days = statWindow(range);
+    const rec = days.filter((x) => x.e);
+    const tgt = S.cfg.target;
+    const rangeTxt = range ? `Last ${range} days` : 'All time';
+    if (k !== 'momentum' && !rec.length) return emptyCard(k, 'No closed days in this range yet. Days appear here after their morning check-in.');
+
+    if (k === 'momentum') {
+      const mi = momentumInfo();
+      const startD = days.length ? days[0].d : null;
+      const pts = mi.series.filter((p) => !startD || p.d >= startD);
+      const pct = Math.round(S.cfg.alpha * 100);
+      return `<div class="panel stat">${statHead(k, rangeTxt)}
+        <div class="mom" style="margin-top:8px">${momentumRing(mi.m)}<div class="mom-txt"><strong>${esc(mi.tier)}</strong>${mi.m === null ? '<p>Starts after your first closed day.</p>' : `<p>${deltaHtml(mi.delta, '', ' in 7 days')}</p>`}</div></div>
+        ${lineChart('mom', pts, tgt)}
+        ${mi.m === null ? '' : `<p class="hint">Tomorrow: a day at 100% takes it to <b>${mi.up}</b>, a day at 0% to <b>${mi.down}</b>.</p>`}
+        <p class="hint">Each closed day pulls momentum ${pct}% of the way toward that day’s habit score. Recent days count most, a single bad day dents it without resetting it, and it builds back the same way.${S.cfg.missed === 'zero' ? ' Days without a check-in count as 0%.' : ' Days without a check-in are skipped.'}</p>
+      </div>`;
+    }
+
+    if (k === 'score') {
+      const vals = days.map(({ d, e }) => (e ? { v: e.p / 100, hit: e.p >= tgt, tip: `${longDay(d)}: ${e.p}%` } : { v: null, tip: `${longDay(d)}: no check-in` }));
+      const ps = rec.map((x) => x.e.p);
+      const prev = statWindow(range, 1).filter((x) => x.e).map((x) => x.e.p);
+      const a = avg(ps), pa = avg(prev);
+      const on = ps.filter((p) => p >= tgt).length;
+      return `<div class="panel stat">${statHead(k, rangeTxt)}
+        ${kpis([[pctTxt(a), `average${pa !== null ? ` ${deltaHtml(Math.round(a - pa), '', '')}` : ''}`], [`${on}/${rec.length}`, `days at ${tgt}% or more`], [`${rec.length}/${days.length}`, 'days checked in']])}
+        ${barChart(vals, tgt / 100)}${axis(days)}</div>`;
+    }
+
+    if (k === 'habits') {
+      const prevDays = statWindow(range, 1);
+      const rows = habitIdsIn(days).map((id) => {
+        const have = rec.filter((x) => x.e.h && id in x.e.h);
+        if (!have.length) return '';
+        const yes = have.filter((x) => x.e.h[id]).length;
+        const r = (yes / have.length) * 100;
+        const ph = prevDays.filter((x) => x.e && x.e.h && id in x.e.h);
+        const pr = ph.length ? (ph.filter((x) => x.e.h[id]).length / ph.length) * 100 : null;
+        const removed = !S.cfg.habits.some((h) => h.id === id);
+        return `<div class="hbar" data-tip="${esc(hname(id))}: ${yes} of ${have.length} days" tabindex="0">
+          <div class="lbl">${esc(hname(id))}${removed ? '<small>No longer tracked</small>' : ''}</div>
+          <div class="track"><i style="width:${r.toFixed(1)}%"></i><u style="left:${tgt}%"></u></div>
+          <div class="val"><b>${Math.round(r)}%</b> ${pr !== null ? deltaHtml(Math.round(r - pr)) : ''}</div></div>`;
+      }).join('');
+      if (!rows) return emptyCard(k, 'Habit detail starts with days closed by this version of the app.');
+      return `<div class="panel stat">${statHead(k, rangeTxt)}${rows}<p class="hint">The thin line marks your ${tgt}% target. Arrows compare with the ${range ? `${range} days` : 'period'} before.</p></div>`;
+    }
+
+    if (k === 'calendar') {
+      const cdays = range ? days : days.slice(-182);
+      const first = parseDay(cdays[0].d);
+      const lead = (first.getDay() + 6) % 7;
+      let cells = '';
+      for (let i = 0; i < lead; i++) cells += '<i class="pad"></i>';
+      cdays.forEach(({ d, e }) => {
+        if (!e) { cells += `<i class="none" data-tip="${esc(longDay(d))}: no check-in" tabindex="0"></i>`; return; }
+        const lv = e.p >= tgt ? 3 : e.p >= 50 ? 2 : e.p > 0 ? 1 : 0;
+        cells += `<i class="${lv ? 'l' + lv : ''}" data-tip="${esc(longDay(d))}: ${e.p}%" tabindex="0"></i>`;
+      });
+      const wd = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x) => `<span>${x}</span>`).join('');
+      return `<div class="panel stat">${statHead(k, range ? rangeTxt : 'Last 26 weeks')}
+        <div class="cal-wrap"><div class="cal-days">${wd}</div><div class="cal">${cells}</div></div>
+        <div class="legend"><span><i style="background:rgba(255,255,255,0.045)"></i>0%</span><span><i style="background:rgba(226,180,90,0.22)"></i>1–49%</span><span><i style="background:rgba(226,180,90,0.5)"></i>50%+</span><span><i style="background:#E9C06C"></i>${tgt}%+</span><span><i style="outline:1px dashed rgba(162,156,174,0.5);outline-offset:-1px"></i>No check-in</span></div></div>`;
+    }
+
+    if (k === 'deep') {
+      const withB = rec.filter((x) => x.e.blocks && x.e.blocks.length);
+      if (!withB.length) return emptyCard(k, 'Deep work detail starts with days closed by this version of the app.');
+      let doneMin = 0, planMin = 0, doneB = 0, allB = 0;
+      withB.forEach(({ e }) => e.blocks.forEach((b) => { planMin += b.m; allB++; if (b.d) { doneMin += b.m; doneB++; } }));
+      const maxPlan = Math.max(...withB.map(({ e }) => e.blocks.reduce((s, b) => s + b.m, 0)), 1);
+      const vals = days.map(({ d, e }) => {
+        if (!e || !e.blocks) return { v: null, tip: `${longDay(d)}: no record` };
+        const dm = e.blocks.filter((b) => b.d).reduce((s, b) => s + b.m, 0);
+        const pm = e.blocks.reduce((s, b) => s + b.m, 0);
+        return { v: dm / maxPlan, hit: pm > 0 && dm >= pm, tip: `${longDay(d)}: ${fmtHours(dm)} of ${fmtHours(pm)}` };
+      });
+      return `<div class="panel stat">${statHead(k, rangeTxt)}
+        ${kpis([[fmtHours(doneMin), 'of deep work done'], [pctTxt((doneB / allB) * 100), `of blocks finished (${doneB}/${allB})`], [fmtHours(doneMin / withB.length), 'average per day']])}
+        ${barChart(vals, null)}${axis(days)}<p class="hint">Gold bars are days where every block was finished.</p></div>`;
+    }
+
+    if (k === 'admin') {
+      const withT = rec.filter((x) => x.e.tasks && x.e.tasks.total);
+      if (!withT.length) return emptyCard(k, 'Task detail starts with days closed by this version of the app.');
+      let dn = 0, tt = 0, cleared = 0;
+      withT.forEach(({ e }) => { dn += e.tasks.done; tt += e.tasks.total; if (e.tasks.done >= e.tasks.total) cleared++; });
+      const vals = days.map(({ d, e }) => (e && e.tasks && e.tasks.total ? { v: e.tasks.done / e.tasks.total, hit: e.tasks.done >= e.tasks.total, tip: `${longDay(d)}: ${e.tasks.done} of ${e.tasks.total}` } : { v: null, tip: `${longDay(d)}: no record` }));
+      return `<div class="panel stat">${statHead(k, rangeTxt)}
+        ${kpis([[`${dn}`, `tasks done of ${tt}`], [`${cleared}/${withT.length}`, 'days fully cleared'], [(dn / withT.length).toFixed(1), 'tasks per day']])}
+        ${barChart(vals, 1)}${axis(days)}</div>`;
+    }
+
+    if (k === 'nights') {
+      const withN = rec.filter((x) => x.e.night);
+      if (!withN.length) return emptyCard(k, 'Night detail starts with days closed by this version of the app.');
+      const c = { normal: 0, late: 0, out: 0 };
+      withN.forEach(({ e }) => c[e.night]++);
+      const seg = ['normal', 'late', 'out'].filter((k2) => c[k2]).map((k2) => `<i style="flex:${c[k2]};background:${NIGHT_COL[k2]}" data-tip="${NIGHT_LBL[k2]}: ${c[k2]}" tabindex="0"></i>`).join('');
+      const sl = withN.filter((x) => typeof x.e.sleep === 'boolean');
+      const sleepR = sl.length ? (sl.filter((x) => x.e.sleep).length / sl.length) * 100 : null;
+      const nn = withN.filter((x) => x.e.n && x.e.n.total);
+      const stepsR = nn.length ? (nn.reduce((s, x) => s + x.e.n.done, 0) / nn.reduce((s, x) => s + x.e.n.total, 0)) * 100 : null;
+      return `<div class="panel stat">${statHead(k, rangeTxt)}
+        ${kpis([[pctTxt(sleepR), 'asleep by 00:30'], [pctTxt(stepsR), 'wind-down steps done'], [`${c.out}`, `night${c.out === 1 ? '' : 's'} out`]])}
+        <div class="segbar">${seg}</div>
+        <div class="legend">${['normal', 'late', 'out'].map((k2) => `<span><i style="background:${NIGHT_COL[k2]}"></i>${NIGHT_LBL[k2]}: ${c[k2]}</span>`).join('')}</div></div>`;
+    }
+
+    if (k === 'weekdays') {
+      const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const by = names.map(() => []);
+      rec.forEach(({ d, e }) => by[(parseDay(d).getDay() + 6) % 7].push(e.p));
+      const avgs = by.map(avg);
+      const valid = avgs.map((v, i) => [v, i]).filter(([v]) => v !== null);
+      const best = valid.length ? valid.reduce((a, b) => (b[0] > a[0] ? b : a)) : null;
+      const worst = valid.length ? valid.reduce((a, b) => (b[0] < a[0] ? b : a)) : null;
+      const cols = avgs.map((v, i) => `<div class="c ${v !== null && v >= tgt ? 'hit' : ''}" data-tip="${names[i]}: ${v === null ? 'no data' : Math.round(v) + '% over ' + by[i].length + ' days'}" tabindex="0">
+        <em>${v === null ? '–' : Math.round(v)}</em><i style="height:${v === null ? 2 : Math.max(2, v * 0.78)}%"></i><small>${names[i]}</small></div>`).join('');
+      return `<div class="panel stat">${statHead(k, rangeTxt)}<div class="wk">${cols}</div>
+        ${best && worst && best[1] !== worst[1] ? `<p class="hint">Best: ${names[best[1]]} (${Math.round(best[0])}%). Hardest: ${names[worst[1]]} (${Math.round(worst[0])}%).</p>` : ''}</div>`;
+    }
+
+    if (k === 'runs') {
+      const all = statWindow(0);
+      let cur = 0, best = 0, run = 0;
+      all.forEach(({ e }) => { if (e && e.p >= tgt) { run++; best = Math.max(best, run); } else run = 0; });
+      for (let i = all.length - 1; i >= 0; i--) { if (all[i].e && all[i].e.p >= tgt) cur++; else break; }
+      const on = rec.filter((x) => x.e.p >= tgt).length;
+      return `<div class="panel stat">${statHead(k, rangeTxt)}
+        ${kpis([[`${cur}`, `day${cur === 1 ? '' : 's'} in a row at ${tgt}%+ now`], [`${best}`, 'longest run ever'], [pctTxt((rec.length / days.length) * 100), 'of days checked in']])}
+        <p class="hint">${on} of ${rec.length} recorded days hit the target in this range. Runs reward consistency; momentum shows the overall trend.</p></div>`;
+    }
+
+    if (k === 'habitgrid') {
+      const gd = days.slice(-30);
+      const ids = habitIdsIn(gd);
+      const rows = ids.map((id) => {
+        const cells = gd.map(({ d, e }) => {
+          if (!e || !e.h || !(id in e.h)) return `<i data-tip="${esc(longDay(d))}: no record" tabindex="0"></i>`;
+          return `<i class="${e.h[id] ? 'y' : 'n'}" data-tip="${esc(hname(id))}, ${esc(longDay(d))}: ${e.h[id] ? 'done' : 'missed'}" tabindex="0"></i>`;
+        }).join('');
+        return `<div class="hl" title="${esc(hname(id))}">${esc(hname(id))}</div>${cells}`;
+      }).join('');
+      return `<div class="panel stat">${statHead(k, `Last ${gd.length} days`)}
+        <div class="hgrid" style="grid-template-columns:minmax(70px,110px) repeat(${gd.length},minmax(0,1fr))">${rows}</div>
+        <div class="legend"><span><i style="background:#E9C06C"></i>Done</span><span><i style="background:rgba(162,156,174,0.22)"></i>Missed</span><span><i style="background:rgba(255,255,255,0.05)"></i>No record</span></div></div>`;
+    }
+
+    if (k === 'points') {
+      const withP = rec.filter((x) => typeof x.e.pts === 'number');
+      if (!withP.length) return emptyCard(k, 'Points per day start with days closed by this version of the app.');
+      const tot = withP.reduce((s, x) => s + x.e.pts, 0);
+      const max = Math.max(...withP.map((x) => x.e.pts), 1);
+      const vals = days.map(({ d, e }) => (e && typeof e.pts === 'number' ? { v: e.pts / max, hit: e.p >= tgt, tip: `${longDay(d)}: ${e.pts} points` } : { v: null, tip: `${longDay(d)}: no record` }));
+      const total = S.xp + dayPoints();
+      return `<div class="panel stat">${statHead(k, rangeTxt)}
+        ${kpis([[`${tot}`, 'points in range'], [`${Math.round(tot / withP.length)}`, 'average per day'], [`${Math.floor(total / LEVEL_SIZE) + 1}`, `level, ${LEVEL_SIZE - (total % LEVEL_SIZE)} to the next`]])}
+        ${barChart(vals, null)}${axis(days)}</div>`;
+    }
+
+    if (k === 'daytypes') {
+      const c = { normal: 0, A: 0, F: 0 };
+      rec.forEach(({ e }) => { c[e.mode || 'normal']++; });
+      const seg = ['normal', 'A', 'F'].filter((k2) => c[k2]).map((k2) => `<i style="flex:${c[k2]};background:${MODE_COL[k2]}" data-tip="${MODE_STAT_LBL[k2]}: ${c[k2]}" tabindex="0"></i>`).join('');
+      const sc = (m) => avg(rec.filter((x) => (x.e.mode || 'normal') === m).map((x) => x.e.p));
+      return `<div class="panel stat">${statHead(k, rangeTxt)}
+        <div class="segbar">${seg}</div>
+        <div class="legend">${['normal', 'A', 'F'].map((k2) => `<span><i style="background:${MODE_COL[k2]}"></i>${MODE_STAT_LBL[k2]}: ${c[k2]}${c[k2] ? `, avg ${pctTxt(sc(k2))}` : ''}</span>`).join('')}</div></div>`;
+    }
+    return '';
+  }
+
+  // ---------- Pages ----------
+  const PAGES = { stats: 'Statistics', statscfg: 'Choose statistics', tasks: 'Tasks and phases', habits: 'Habits', prefs: 'Preferences', backup: 'Backup', reset: 'Reset' };
+
+  function openPage(p, push = true) {
+    closeDrawer(true);
+    if (push) pageStack.push(p);
+    const el = $('#page');
+    const wasHidden = el.hidden;
+    el.hidden = false;
+    document.body.style.overflow = 'hidden';
+    $('#page-title').textContent = PAGES[p];
+    $('#page-act').innerHTML = p === 'stats' ? `<button class="link" data-action="page" data-page="statscfg">Choose</button>` : '';
+    renderPage();
+    el.scrollTop = 0;
+    if (wasHidden || push) { el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); }
+    if (wasHidden) setTimeout(() => el.querySelector('.page-head .icon-btn').focus(), 50);
+  }
+  function pageBack() {
+    pageStack.pop();
+    if (pageStack.length) openPage(pageStack[pageStack.length - 1], false);
+    else { $('#page').hidden = true; document.body.style.overflow = ''; hideTip(); render(); }
+  }
+  function closeAllPages() { pageStack = []; $('#page').hidden = true; document.body.style.overflow = ''; hideTip(); }
+  function renderPage(keepScroll) {
+    const p = pageStack[pageStack.length - 1];
+    if (!p) return;
+    const el = $('#page');
+    const top = el.scrollTop;
+    const body = $('#page-body');
+    const builders = { stats: pageStats, statscfg: pageStatsCfg, tasks: pageTasks, habits: pageHabits, prefs: pagePrefs, backup: pageBackup, reset: pageReset };
+    body.innerHTML = builders[p]();
+    if (keepScroll) el.scrollTop = top;
+  }
+
+  function pageStats() {
+    const r = S.cfg.range;
+    const seg = [[7, '7 days'], [30, '30 days'], [90, '90 days'], [0, 'All']].map(([v, l]) => `<button type="button" data-action="range" data-v="${v}" aria-pressed="${r === v}">${l}</button>`).join('');
+    const on = S.cfg.stats.order.filter((k) => S.cfg.stats.on[k]);
+    const cards = on.map((k) => statCard(k, r)).join('');
+    return `<div class="range-row"><div class="seg wide" role="group" aria-label="Range" style="margin:0">${seg}</div></div>
+      ${cards || '<p class="stat-empty">No statistics chosen. Tap Choose to add some.</p>'}
+      <p class="hint" style="margin-top:16px">Statistics cover closed days, up to yesterday. Tap or hover any bar or cell for details.</p>`;
+  }
+  function pageStatsCfg() {
+    const order = S.cfg.stats.order;
+    const rows = order.map((k, i) => `<div class="cfg-row">
+      <label class="chk" style="flex:1"><input type="checkbox" data-statson="${k}" ${S.cfg.stats.on[k] ? 'checked' : ''}/><span>${esc(STAT_CARDS[k].name)}<small>${esc(STAT_CARDS[k].desc)}</small></span></label>
+      <button class="mini" data-action="stat-move" data-k="${k}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move ${esc(STAT_CARDS[k].name)} up">${ICON.up}</button>
+      <button class="mini" data-action="stat-move" data-k="${k}" data-dir="1" ${i === order.length - 1 ? 'disabled' : ''} aria-label="Move ${esc(STAT_CARDS[k].name)} down">${ICON.down}</button></div>`).join('');
+    return `<p class="lede" style="margin-bottom:14px">Pick the cards you want and their order.</p><div class="panel pad">${rows}</div>`;
+  }
+
+  function listEditor(k) {
+    const meta = LISTS[k];
+    const items = L(k);
+    const rows = items.map((it, i) => `<li class="ed-row">
+      <input class="input" value="${esc(it.label)}" data-ledit="${k}" data-i="${i}" data-f="label" aria-label="Item name" maxlength="90" />
+      ${meta.timed ? `<input class="input min" type="number" inputmode="numeric" min="0" max="600" value="${it.min || ''}" placeholder="min" data-ledit="${k}" data-i="${i}" data-f="min" aria-label="Minutes" />` : ''}
+      <div class="ed-tools">
+        <button class="mini" data-action="l-move" data-k="${k}" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">${ICON.up}</button>
+        <button class="mini" data-action="l-move" data-k="${k}" data-i="${i}" data-dir="1" ${i === items.length - 1 ? 'disabled' : ''} aria-label="Move down">${ICON.down}</button>
+        <button class="mini" data-action="l-del" data-k="${k}" data-i="${i}" aria-label="Delete">${ICON.del}</button>
+      </div>
+      <div class="ed-meta">
+        ${meta.gate ? `<label class="chk"><input type="checkbox" data-ledit="${k}" data-i="${i}" data-f="required" ${it.optional ? '' : 'checked'} />Required</label>` : ''}
+        <span>+${pointsFor(it)} points${it.min ? ` (${fmtDur(it.min)})` : ''}</span>
+      </div></li>`).join('');
+    return `<div class="sect">${esc(meta.name)}</div><p class="hint">${esc(meta.hint)}${meta.timed ? ' Minutes are optional; timed items earn points by length.' : ''}</p>
+      <div class="panel pad"><ul class="ed">${rows || '<li class="empty" style="padding-left:0">No items.</li>'}</ul>
+      <button class="btn add-btn" data-action="l-add" data-k="${k}">Add item</button></div>`;
+  }
+  function pageTasks() {
+    const defs = S.cfg.adminDefaults.map((t, i) => `<li class="ed-row">
+      <input class="input" value="${esc(t.text)}" data-dedit="${i}" aria-label="Default task" maxlength="200" />
+      <div class="ed-tools">
+        <button class="chip ${t.tag === 'ADMIN' ? 'on' : ''}" data-action="d-tag" data-i="${i}">${t.tag === 'ADMIN' ? 'Admin' : 'Study'}</button>
+        <button class="mini" data-action="d-move" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">${ICON.up}</button>
+        <button class="mini" data-action="d-move" data-i="${i}" data-dir="1" ${i === S.cfg.adminDefaults.length - 1 ? 'disabled' : ''} aria-label="Move down">${ICON.down}</button>
+        <button class="mini" data-action="d-del" data-i="${i}" aria-label="Delete">${ICON.del}</button>
+      </div></li>`).join('');
+    return `<p class="lede">Changes save as you type and show up in Today straight away. Ticks you’ve already made stay.</p>
+      ${['setup', 'p1'].map(listEditor).join('')}
+      <div class="sect">Default admin tasks</div><p class="hint">Added to the list every morning, next to anything left over from the day before.</p>
+      <div class="panel pad"><ul class="ed">${defs || '<li class="empty" style="padding-left:0">No default tasks.</li>'}</ul>
+        <div class="btn-row add-btn"><button class="btn" data-action="d-add">Add default task</button><button class="btn" data-action="d-apply">Add them to today now</button></div></div>
+      ${['p3', 'night', 'late', 'med', 'half'].map(listEditor).join('')}`;
+  }
+  function whenOptions(h) {
+    const groups = [['setup', 'Morning setup'], ['p1', 'Deep work'], ['p3', 'Free time'], ['night', 'Wind-down'], ['late', 'Late return'], ['med', 'Recovery'], ['half', 'Reset day']];
+    let o = [['day', 'Ticked during the day'], ['checkin', 'Ticked in the next morning’s check-in'], ['morning', 'Ticked in the morning check-in (about that morning)'], ['auto-admin', 'Automatic: admin done before free time']]
+      .map(([v, l]) => `<option value="${v}" ${h.when === v ? 'selected' : ''}>${esc(l)}</option>`).join('');
+    groups.forEach(([k, n]) => {
+      if (!L(k).length) return;
+      o += `<optgroup label="Follows a ${esc(n.toLowerCase())} item">${L(k).map((it) => `<option value="item:${it.id}" ${h.when === 'item:' + it.id ? 'selected' : ''}>${esc(it.label)}</option>`).join('')}</optgroup>`;
+    });
+    return o;
+  }
+  function pageHabits() {
+    const rows = S.cfg.habits.map((h, i) => `<li class="ed-row">
+      <input class="input" style="flex-basis:100%" value="${esc(h.label)}" data-hedit="${i}" data-f="label" aria-label="Habit name" maxlength="90" />
+      <select class="input" style="flex-basis:100%" data-hedit="${i}" data-f="when" aria-label="When it gets ticked">${whenOptions(h)}</select>
+      <div class="ed-tools">
+        <button class="mini" data-action="h-move" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">${ICON.up}</button>
+        <button class="mini" data-action="h-move" data-i="${i}" data-dir="1" ${i === S.cfg.habits.length - 1 ? 'disabled' : ''} aria-label="Move down">${ICON.down}</button>
+        <button class="mini" data-action="h-del" data-i="${i}" aria-label="Delete">${ICON.del}</button>
+      </div></li>`).join('');
+    return `<p class="lede">Your daily score is the share of these habits done, aiming for ${S.cfg.target}%. Pick when each one gets ticked, so nothing asks for the phone when it should be away.</p>
+      <div class="panel pad" style="margin-top:16px"><ul class="ed">${rows || '<li class="empty" style="padding-left:0">No habits yet.</li>'}</ul>
+      <button class="btn add-btn" data-action="h-add">Add habit</button></div>
+      <div class="note-box">Removing a habit keeps its past results in Statistics, marked as no longer tracked. A habit that follows a checklist item ticks itself when that item is ticked.</div>`;
+  }
+  function pagePrefs() {
+    const seg = (name, opts, cur) => `<div class="seg wide" role="group" aria-label="${esc(name)}">${opts.map(([v, l]) => `<button type="button" data-action="pref" data-k="${name}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${esc(l)}</button>`).join('')}</div>`;
+    return `<div class="sect">Targets</div>
+      <div class="panel pad">
+        <div class="field-row"><span>Daily habit target</span><input class="input" type="number" inputmode="numeric" min="50" max="100" step="5" value="${S.cfg.target}" data-pref="target" aria-label="Daily habit target in percent" /></div>
+        <p class="hint" style="margin:8px 0 0">Used for the target line, runs and gold days.</p>
+      </div>
+      <div class="sect">Momentum</div>
+      <div class="panel pad">
+        <h3>How fast it reacts</h3>${seg('alpha', [[0.1, 'Slow'], [0.2, 'Normal'], [0.33, 'Fast']], S.cfg.alpha)}
+        <p class="hint" style="margin:0 0 14px">Slow follows about the last three weeks, normal about the last ten days, fast about the last five.</p>
+        <h3>Days without a check-in</h3>${seg('missed', [['zero', 'Count as 0%'], ['skip', 'Skip them']], S.cfg.missed)}
+      </div>
+      <div class="sect">Timers</div>
+      <div class="panel pad">
+        <div class="field-row"><span>Text break, minutes</span><input class="input" type="number" inputmode="numeric" min="1" max="30" value="${S.cfg.breakMin}" data-pref="breakMin" aria-label="Text break minutes" /></div>
+        <div class="field-row" style="margin-top:10px"><span>Social media allowance, minutes</span><input class="input" type="number" inputmode="numeric" min="5" max="180" value="${S.cfg.smMin}" data-pref="smMin" aria-label="Social media minutes" /></div>
+      </div>
+      <div class="sect">App</div>
+      <div class="panel"><ul class="rule-list">
+        <li class="toggle-row"><span>Sounds</span><button class="switch" role="switch" data-action="sound" aria-checked="${S.sound}" aria-label="Sounds"></button></li>
+        ${deferredPrompt && !standalone ? '<li class="toggle-row"><span>Install on this device</span><button class="btn" data-action="install">Install</button></li>' : ''}
+        ${!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent) ? '<li><p>To install on iPhone: tap Share, then Add to Home Screen.</p></li>' : ''}
+      </ul></div>`;
+  }
+  function pageBackup() {
+    return `<p class="lede">Everything stays on this device. Save a backup now and then, especially before resetting.</p>
+      <div class="panel pad" style="margin-top:16px">
+        <h3>Save</h3><div class="btn-row">
+          <button class="btn primary" data-action="export">Save backup file</button>
+          ${canShareFiles ? '<button class="btn" data-action="share">Share backup</button>' : ''}
+          <button class="btn" data-action="copy-backup">Copy as text</button></div>
+      </div>
+      <div class="panel pad">
+        <h3>Restore</h3><p class="hint" style="margin:0 0 10px">Replaces everything on this device with the backup, including settings.</p>
+        <div class="btn-row"><button class="btn" data-action="import">Restore from file</button></div>
+        <textarea class="input" id="paste-box" style="margin-top:12px;font-size:13px;font-family:ui-monospace,Menlo,monospace" placeholder="Or paste backup text here"></textarea>
+        <div class="btn-row" style="margin-top:8px"><button class="btn" data-action="paste-import">Restore pasted text</button></div>
+      </div>`;
+  }
+  function pageReset() {
+    return `<p class="lede">Each of these asks you to confirm first.</p>
+      <div class="panel pad" style="margin-top:16px">
+        <h3>Restart today</h3>
+        <p class="hint" style="margin:0 0 12px">Unticks everything for today, including tasks and habits, and resets the timers and deep work start. Your plan, tasks, history and settings stay.</p>
+        <button class="btn danger" data-action="arm" data-do="restart">Restart today</button>
+      </div>
+      <div class="panel pad">
+        <h3>Reset settings</h3>
+        <p class="hint" style="margin:0 0 12px">Puts checklists, durations, default tasks, habits and preferences back to how they started. History and today’s ticks stay.</p>
+        <button class="btn danger" data-action="arm" data-do="settings">Reset settings</button>
+      </div>
+      <div class="panel pad danger-zone">
+        <h3>Wipe everything</h3>
+        <p class="hint" style="margin:0 0 12px">Deletes all data on this device: history, momentum, level, settings and today. This can’t be undone unless you have a backup.</p>
+        <div class="btn-row" style="margin-bottom:12px"><button class="btn" data-action="export">Save a backup first</button></div>
+        <label class="field"><span>Type WIPE to confirm</span><input class="input" id="wipe-input" autocomplete="off" autocapitalize="characters" /></label>
+        <button class="btn danger" data-action="wipe" id="wipe-btn" disabled>Wipe everything</button>
+      </div>`;
+  }
+
+  // ---------- Drawer ----------
+  function openDrawer() {
+    const d = $('#drawer'), s = $('#scrim');
+    s.hidden = false;
+    requestAnimationFrame(() => { s.classList.add('show'); d.classList.add('open'); });
+    d.setAttribute('aria-hidden', 'false');
+    $('#menu-btn').setAttribute('aria-expanded', 'true');
+    setTimeout(() => d.querySelector('.ditem').focus(), 80);
+  }
+  function closeDrawer(instant) {
+    const d = $('#drawer'), s = $('#scrim');
+    if (!d.classList.contains('open')) return;
+    d.classList.remove('open');
+    s.classList.remove('show');
+    d.setAttribute('aria-hidden', 'true');
+    $('#menu-btn').setAttribute('aria-expanded', 'false');
+    setTimeout(() => { s.hidden = true; }, instant ? 0 : 300);
+  }
+
+  // ---------- Tooltip + line chart hover ----------
+  const tipEl = $('#tip');
+  let tipTimer = null;
+  function showTip(text, x, y) { tipEl.textContent = text; tipEl.style.display = 'block'; tipEl.style.left = `${clamp(x, 70, window.innerWidth - 70)}px`; tipEl.style.top = `${Math.max(40, y)}px`; }
+  function hideTip() { tipEl.style.display = 'none'; document.querySelectorAll('.lc-dot,.lc-x').forEach((e) => (e.style.display = 'none')); }
+  document.addEventListener('pointerover', (e) => {
+    const t = e.target.closest('[data-tip]');
+    if (!t || e.pointerType === 'touch') return;
+    const r = t.getBoundingClientRect();
+    showTip(t.dataset.tip, r.left + r.width / 2, r.top);
+  });
+  document.addEventListener('pointerout', (e) => { if (e.target.closest('[data-tip]') && e.pointerType !== 'touch') hideTip(); });
+  document.addEventListener('focusin', (e) => {
+    const t = e.target.closest && e.target.closest('[data-tip]');
+    if (t) { const r = t.getBoundingClientRect(); showTip(t.dataset.tip, r.left + r.width / 2, r.top); }
+  });
+  document.addEventListener('focusout', (e) => { if (e.target.closest && e.target.closest('[data-tip]')) hideTip(); });
+  function lcMove(e) {
+    const box = e.target.closest('.lc');
+    if (!box) return;
+    const pts = LC[box.dataset.lc];
+    if (!pts || pts.length < 2) return;
+    const r = box.getBoundingClientRect();
+    const f = clamp((e.clientX - r.left) / r.width, 0, 1);
+    const i = Math.round(f * (pts.length - 1));
+    const p = pts[i];
+    const x = (i / (pts.length - 1)) * r.width;
+    const y = (1 - clamp(p.v, 0, 100) / 100) * r.height;
+    const dot = box.querySelector('.lc-dot'), xl = box.querySelector('.lc-x');
+    dot.style.display = 'block'; dot.style.left = `${x}px`; dot.style.top = `${y}px`;
+    xl.style.display = 'block'; xl.style.left = `${x}px`;
+    showTip(`${longDay(p.d)}: momentum ${Math.round(p.v)}${p.gap ? ' (no check-in)' : ''}`, r.left + x, r.top + y);
+  }
+  document.addEventListener('pointermove', (e) => { if (e.target.closest && e.target.closest('.lc')) lcMove(e); });
+  document.addEventListener('pointerdown', (e) => {
+    if (e.target.closest && e.target.closest('.lc')) { lcMove(e); return; }
+    const t = e.target.closest && e.target.closest('[data-tip]');
+    if (t && e.pointerType === 'touch') {
+      const r = t.getBoundingClientRect();
+      showTip(t.dataset.tip, r.left + r.width / 2, r.top);
+      clearTimeout(tipTimer);
+      tipTimer = setTimeout(hideTip, 2200);
+    }
+  });
+  document.addEventListener('pointerleave', (e) => { if (e.target.classList && e.target.classList.contains('lc')) hideTip(); }, true);
 
   // ---------- Render ----------
   const ORDER = ['checkin', 'setup', 'med', 'half', 'p1', 'p2', 'p3', 'free', 'night'];
@@ -1403,7 +2265,7 @@
     const cur = currentPhase();
     if (['p1', 'p2', 'med', 'half'].includes(cur) && !S.since[cur]) { S.since[cur] = Date.now(); save(); }
     if (cur === 'night' && S.run) { pauseTimer(true); S.last = null; }
-    if (S.run && S.run.key === 'text' && !PHASES[cur].away) { S.run = null; S.timers.text.rem = TIMERS.text.min * 60; S.last = null; save(); }
+    if (S.run && S.run.key === 'text' && !PHASES[cur].away) { S.run = null; S.timers.text.rem = tmin('text') * 60; S.last = null; save(); }
     if (lastCurrent && cur !== lastCurrent && lastCurrent !== 'checkin' && ORDER.indexOf(cur) > ORDER.indexOf(lastCurrent)) {
       if (cur === 'night') herald('Wind-down', 'WhatsApp only. Close the app.', PHASES.night.glow);
       else { herald(`${PHASES[lastCurrent].title} complete`, `${PHASES[cur].title} is next.`, PHASES[cur].glow); tone([523, 659, 784, 1047]); }
@@ -1417,7 +2279,6 @@
     renderHud();
     renderTimers();
   }
-
   function setTab(t) {
     tab = t;
     ['today', 'plan', 'rules', 'log'].forEach((x) => {
@@ -1431,51 +2292,106 @@
     window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
     renderTimers();
   }
-
   function setMode(m) {
     if (!JOURNEY[m]) return;
     S.mode = m;
     view = null;
     lastCurrent = null;
     save();
+    closeAllPages();
     setTab('today');
     render();
     toast(m === 'normal' ? 'Back to a normal day.' : `${MODE_LABEL[m]} is on.`);
   }
 
+  function seedTasks(carry) {
+    const tasks = carry.slice();
+    S.cfg.adminDefaults.forEach((d, i) => {
+      if (!tasks.some((t) => t.text === d.text && t.tag === d.tag)) tasks.push({ id: Date.now() + i + 1, tag: d.tag, text: d.text, done: false });
+    });
+    return tasks;
+  }
+
+  function buildRecord(nightType) {
+    const blocksList = S.mode === 'A' ? 'med' : S.mode === 'F' ? 'half' : 'p1';
+    const blocks = L(blocksList).filter((i) => i.min).map((i) => ({ l: i.label, m: i.min, d: !!S.checks[i.id] }));
+    const nightItems = nightType === 'normal' ? L('night') : nightType === 'late' ? L('late') : [];
+    const sleepItem = nightItems.find((i) => i.flag === 'sleep');
+    const h = {};
+    S.cfg.habits.forEach((x) => { h[x.id] = habitValue(x); });
+    const e = { d: S.day, p: habitPct(), mode: S.mode, night: nightType, h, pts: dayPoints(), blocks };
+    if (S.mode === 'normal') e.tasks = { done: S.tasks.filter((t) => t.done).length, total: S.tasks.length };
+    if (nightItems.length) e.n = { done: nightItems.filter((i) => S.checks[i.id]).length, total: nightItems.length };
+    if (sleepItem) e.sleep = !!S.checks[sleepItem.id];
+    return e;
+  }
+
   function commitCheckin() {
     if (!ci) return;
-    const items = ci.night === 'normal' ? NIGHT_ITEMS : ci.night === 'late' ? LATE_ITEMS : [];
-    items.forEach(([k]) => { S.checks[k] = !!ci.checks[k]; });
-    S.habits.sm = !!ci.sm;
-    S.habits.cut = ci.night === 'normal' && !!ci.checks.p4_cut;
-    const pts = dayPoints();
-    const pct = habitPct();
-    S.xp += pts;
-    S.history.push({ d: S.day, p: pct });
-    S.history = S.history.slice(-60);
+    const items = ci.night === 'normal' ? L('night') : ci.night === 'late' ? L('late') : [];
+    items.forEach((it) => { S.checks[it.id] = !!ci.checks[it.id]; });
+    S.cfg.habits.filter((h) => h.when === 'checkin').forEach((h) => { S.habits[h.id] = !!ci.h[h.id]; });
+    const rec = buildRecord(ci.night);
+    S.xp += rec.pts;
+    S.history.push(rec);
+    S.history = S.history.slice(-400);
 
+    const morning = {};
+    if (ci.night !== 'out') S.cfg.habits.filter((h) => h.when === 'morning').forEach((h) => { morning[h.id] = !!ci.h[h.id]; });
     S.checks = {};
-    S.habits = { sm: false, p2: false, wake: ci.night !== 'out' && !!ci.wake, cut: false };
-    S.tasks = S.tasks.filter((t) => !t.done);
+    S.habits = morning;
+    S.tasks = seedTasks(S.tasks.filter((t) => !t.done));
     S.notes.events = S.notes.hobby = S.notes.review = S.notes.adj = '';
     S.mode = ci.night === 'out' ? 'A' : ci.reset ? 'F' : 'normal';
-    S.timers = freshTimers();
-    S.run = null;
-    S.last = null;
-    S.since = {};
+    S.timers = { text: { rem: tmin('text') * 60 }, sm30: { rem: tmin('sm30') * 60 } };
+    S.run = null; S.last = null; S.since = {};
     S.day = logicalDay();
-    ci = null;
-    view = null;
-    lastCurrent = null;
+    ci = null; view = null; lastCurrent = null;
     save();
-    herald('Yesterday closed', `${pct}% of habits, +${pts} points`);
+    const mi = momentumInfo();
+    herald('Yesterday closed', `${rec.p}% of habits, momentum ${mi.m === null ? '–' : Math.round(mi.m)}`);
     tone([392, 523, 659, 784]);
     render();
   }
 
+  function restartToday() {
+    S.checks = {};
+    S.habits = {};
+    S.tasks.forEach((t) => { t.done = false; });
+    S.timers = { text: { rem: tmin('text') * 60 }, sm30: { rem: tmin('sm30') * 60 } };
+    S.run = null; S.last = null; S.since = {};
+    view = null; lastCurrent = null; lastLevel = null;
+    save();
+    closeAllPages();
+    setTab('today');
+    render();
+    toast('Today restarted.');
+  }
+  function resetSettings() {
+    const keepRange = S.cfg.range;
+    S.cfg = DEFAULT_CFG();
+    S.cfg.range = keepRange;
+    S.cfg.habits.forEach((h) => { S.hnames[h.id] = h.label; });
+    lastLevel = null;
+    save();
+    render();
+    renderPage();
+    toast('Settings reset.');
+  }
+  function wipeAll() {
+    try { localStorage.removeItem(KEY); OLD_KEYS.forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+    S = sanitize(null);
+    S.day = logicalDay();
+    ci = null; view = null; lastCurrent = null; lastLevel = null; taskEdit = false;
+    save();
+    closeAllPages();
+    setTab('today');
+    render();
+    toast('Everything wiped. Fresh start.');
+  }
+
   // ---------- Backup ----------
-  function payload() { return JSON.stringify({ app: 'aero-valkyrie', version: 3, exportedAt: new Date().toISOString(), data: S }, null, 2); }
+  function payload() { return JSON.stringify({ app: 'aero-valkyrie', version: 4, exportedAt: new Date().toISOString(), data: S }, null, 2); }
   function fileName() { return `aero-valkyrie-backup-${logicalDay()}.json`; }
   function exportFile() {
     const url = URL.createObjectURL(new Blob([payload()], { type: 'application/json' }));
@@ -1498,6 +2414,7 @@
       S = sanitize(data);
       view = null; lastCurrent = null; ci = null; lastLevel = null;
       save();
+      closeAllPages();
       setTab('today');
       render();
       toast('Backup restored.');
@@ -1505,29 +2422,25 @@
       toast(err instanceof SyntaxError ? 'Couldn’t read that backup. Check that the whole text was copied.' : err.message, 4000);
     }
   }
-
   function summary(night) {
     const x = (b) => (b ? 'x' : ' ');
+    const hv = (h) => (night && h.when === 'checkin' ? !!night.h[h.id] : night && h.when.startsWith('item:') ? !!night.checks[h.when.slice(5)] : habitValue(h));
     const lines = [
       `${S.day} (${MODE_LABEL[S.mode]})`,
-      `Habits: up 08:30 no phone [${x(S.habits.wake)}]  admin before free time [${x(S.habits.p2)}]  social media under 30 min [${x(night ? night.sm : S.habits.sm)}]  devices off 23:00 [${x(night ? night.night === 'normal' && night.checks.p4_cut : S.habits.cut)}]`,
-      `Deep work: gym [${x(S.checks.p1_gym)}]  aerospace [${x(S.checks.p1_aero)}]`,
+      `Habits: ${S.cfg.habits.map((h) => `${h.label} [${x(hv(h))}]`).join('  ')}`,
+      `Deep work: ${L('p1').map((i) => `${i.label} [${x(S.checks[i.id])}]`).join('  ') || 'none'}`,
       `Admin and study: ${S.tasks.map((t) => `[${x(t.done)}] ${t.text}`).join('  ') || 'none'}`
     ];
     if (night) lines.push(`Night: ${night.night === 'out' ? 'night out' : night.night === 'late' ? 'home after 23:00' : 'normal'}`);
     lines.push(`Work done: ${S.notes.review || '-'}`, `Changes: ${S.notes.adj || '-'}`);
     return lines.join('\n');
   }
-  function copyText(t) {
-    const done = () => toast('Copied. Paste it wherever you keep notes.');
-    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => toast('Copy failed. Select the text manually.'));
+  function copyText(t, msg = 'Copied. Paste it wherever you keep notes.') {
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast(msg), () => toast('Copy failed. Select the text manually.'));
   }
 
   // ---------- Events ----------
-  function pointAt(el) {
-    const r = el.getBoundingClientRect();
-    return [r.left + r.width / 2, r.top + r.height / 2];
-  }
+  function pointAt(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
   function rewardFx(input, pts) {
     const gemEl = input.parentElement.querySelector('.gem') || input.parentElement;
     const [x, y] = pointAt(gemEl);
@@ -1536,12 +2449,21 @@
     tone([659, 988]);
     buzz(12);
   }
+  function move(arr, i, dir) { const j = i + dir; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  function cfgChanged(rerenderPage) { save(); render(); if (rerenderPage) renderPage(true); }
 
+  let armed = null;
   document.addEventListener('click', (e) => {
     const a = e.target.closest('[data-action]');
     if (!a) return;
-    switch (a.dataset.action) {
-      case 'tab': setTab(a.dataset.tab); break;
+    const act = a.dataset.action;
+    const i = Number(a.dataset.i);
+    switch (act) {
+      case 'tab': closeAllPages(); setTab(a.dataset.tab); break;
+      case 'drawer': openDrawer(); break;
+      case 'close-drawer': closeDrawer(); break;
+      case 'page': openPage(a.dataset.page); break;
+      case 'page-back': pageBack(); break;
       case 'peek': {
         const cur = currentPhase();
         if (cur === 'checkin' || cur === 'night') { toast(cur === 'night' ? 'It’s wind-down. Close the app.' : 'Finish the morning check-in first.'); break; }
@@ -1552,12 +2474,7 @@
         break;
       }
       case 'peek-now': view = null; render(); break;
-      case 'timer': {
-        e.preventDefault();
-        const k = a.dataset.timer;
-        if (S.run && S.run.key === k) pauseTimer(); else startTimer(k);
-        break;
-      }
+      case 'timer': { e.preventDefault(); const k = a.dataset.timer; if (S.run && S.run.key === k) pauseTimer(); else startTimer(k); break; }
       case 'break': startTimer('text'); break;
       case 'break-end': resetTimer('text'); toast('Phone away. Back to it.'); break;
       case 'pill-toggle': if (S.run) pauseTimer(); else if (S.last) startTimer(S.last); break;
@@ -1568,7 +2485,7 @@
         S.since.p1 = Date.now();
         save();
         render();
-        floatPts(WEIGHTS.s_teeth, window.innerWidth / 2, window.innerHeight * 0.4);
+        floatPts(START_PTS, window.innerWidth / 2, window.innerHeight * 0.4);
         break;
       }
       case 'open-rule': {
@@ -1578,64 +2495,127 @@
         break;
       }
       case 'worry': $('#worry-input').value = ''; toast('Done. Now the next physical step.'); break;
-      case 'remove-task': {
-        const id = Number(a.dataset.id);
-        S.tasks = S.tasks.filter((t) => t.id !== id);
-        save();
-        render();
+
+      case 'task-edit': taskEdit = !taskEdit; renderPlan(); break;
+      case 'remove-task': S.tasks = S.tasks.filter((t) => t.id !== Number(a.dataset.id)); save(); render(); break;
+      case 'task-tag': { const t = S.tasks.find((x) => x.id === Number(a.dataset.id)); if (t) { const wasDef = isDefaultTask(t); const old = { ...t }; t.tag = t.tag === 'ADMIN' ? 'STUDY' : 'ADMIN'; if (wasDef) { const d = S.cfg.adminDefaults.find((x) => x.text === old.text && x.tag === old.tag); if (d) d.tag = t.tag; } save(); render(); } break; }
+      case 'task-star': {
+        const t = S.tasks.find((x) => x.id === Number(a.dataset.id));
+        if (!t) break;
+        if (isDefaultTask(t)) { S.cfg.adminDefaults = S.cfg.adminDefaults.filter((d) => !(d.text === t.text && d.tag === t.tag)); toast('No longer added every morning.'); }
+        else { S.cfg.adminDefaults.push({ tag: t.tag, text: t.text }); toast('Added every morning.'); }
+        save(); renderPlan();
         break;
       }
+      case 'task-move': { const idx = S.tasks.findIndex((x) => x.id === Number(a.dataset.id)); move(S.tasks, idx, Number(a.dataset.dir)); save(); render(); break; }
+      case 'clear-done': S.tasks = S.tasks.filter((t) => !t.done); save(); render(); break;
+
       case 'ci-night': ci.night = a.dataset.v; renderToday(); break;
       case 'ci-commit': commitCheckin(); break;
       case 'copy-yesterday': copyText(summary(ci)); break;
       case 'copy-log': copyText(summary(null)); break;
+
+      case 'range': S.cfg.range = Number(a.dataset.v); save(); renderPage(); break;
+      case 'stat-move': { const o = S.cfg.stats.order; move(o, o.indexOf(a.dataset.k), Number(a.dataset.dir)); save(); renderPage(true); break; }
+
+      case 'l-add': { const k = a.dataset.k; S.cfg.lists[k].push({ id: uid(), label: 'New item', ...(LISTS[k].timed ? { min: 30 } : {}) }); cfgChanged(true); setTimeout(() => { const ins = document.querySelectorAll(`[data-ledit="${k}"][data-f="label"]`); const last = ins[ins.length - 1]; if (last) { last.focus(); last.select(); } }, 30); break; }
+      case 'l-del': { const k = a.dataset.k; const it = L(k)[i]; S.cfg.lists[k].splice(i, 1); if (it) delete S.checks[it.id]; cfgChanged(true); toast(`Removed “${it ? it.label : 'item'}”.`); break; }
+      case 'l-move': move(S.cfg.lists[a.dataset.k], i, Number(a.dataset.dir)); cfgChanged(true); break;
+      case 'd-add': S.cfg.adminDefaults.push({ tag: 'ADMIN', text: 'New task' }); cfgChanged(true); setTimeout(() => { const ins = document.querySelectorAll('[data-dedit]'); const last = ins[ins.length - 1]; if (last) { last.focus(); last.select(); } }, 30); break;
+      case 'd-del': S.cfg.adminDefaults.splice(i, 1); cfgChanged(true); break;
+      case 'd-move': move(S.cfg.adminDefaults, i, Number(a.dataset.dir)); cfgChanged(true); break;
+      case 'd-tag': S.cfg.adminDefaults[i].tag = S.cfg.adminDefaults[i].tag === 'ADMIN' ? 'STUDY' : 'ADMIN'; cfgChanged(true); break;
+      case 'd-apply': { const before = S.tasks.length; S.tasks = seedTasks(S.tasks); cfgChanged(false); toast(S.tasks.length > before ? `Added ${S.tasks.length - before} to today.` : 'They’re all on today’s list already.'); break; }
+      case 'h-add': { const id = uid(); S.cfg.habits.push({ id, label: 'New habit', when: 'day' }); S.hnames[id] = 'New habit'; cfgChanged(true); setTimeout(() => { const ins = document.querySelectorAll('[data-hedit][data-f="label"]'); const last = ins[ins.length - 1]; if (last) { last.focus(); last.select(); } }, 30); break; }
+      case 'h-del': { const h = S.cfg.habits[i]; S.cfg.habits.splice(i, 1); if (h) delete S.habits[h.id]; cfgChanged(true); break; }
+      case 'h-move': move(S.cfg.habits, i, Number(a.dataset.dir)); cfgChanged(true); break;
+      case 'pref': {
+        const k = a.dataset.k, v = a.dataset.v;
+        if (k === 'alpha') S.cfg.alpha = Number(v);
+        if (k === 'missed') S.cfg.missed = v;
+        cfgChanged(true);
+        break;
+      }
+      case 'arm': {
+        if (armed && armed.el === a) {
+          clearTimeout(armed.t); armed = null;
+          if (a.dataset.do === 'restart') restartToday();
+          if (a.dataset.do === 'settings') resetSettings();
+        } else {
+          if (armed) { armed.el.classList.remove('armed'); armed.el.textContent = armed.txt; clearTimeout(armed.t); }
+          const txt = a.textContent;
+          a.classList.add('armed'); a.textContent = 'Tap again to confirm';
+          armed = { el: a, txt, t: setTimeout(() => { a.classList.remove('armed'); a.textContent = txt; armed = null; }, 4000) };
+        }
+        break;
+      }
+      case 'wipe': if (($('#wipe-input').value || '').trim().toUpperCase() === 'WIPE') wipeAll(); break;
       case 'export': exportFile(); break;
       case 'share': shareFile(); break;
+      case 'copy-backup': copyText(payload(), 'Backup copied as text.'); break;
       case 'import': $('#file-input').value = ''; $('#file-input').click(); break;
       case 'paste-import': importText($('#paste-box').value); break;
-      case 'sound': S.sound = !S.sound; save(); renderLog(); if (S.sound) tone([659]); break;
+      case 'sound': S.sound = !S.sound; save(); a.setAttribute('aria-checked', String(S.sound)); if (S.sound) tone([659]); break;
       case 'install': triggerInstall(); break;
     }
   });
 
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if ($('#drawer').classList.contains('open')) closeDrawer();
+      else if (!$('#page').hidden) pageBack();
+      return;
+    }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.node')) {
       e.preventDefault();
       e.target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     }
+    if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-tedit]')) e.target.blur();
   });
 
   document.addEventListener('change', (e) => {
     const t = e.target;
-    if (t.dataset.check) {
-      const k = t.dataset.check;
-      S.checks[k] = t.checked;
-      if (t.checked) { popKey = k; rewardFx(t, WEIGHTS[k]); }
-      setHabitAuto();
-      save();
-      render();
-    } else if (t.dataset.task) {
-      const item = S.tasks.find((x) => x.id === Number(t.dataset.task));
+    const ds = t.dataset || {};
+    if (ds.check) {
+      S.checks[ds.check] = t.checked;
+      if (t.checked) { popKey = ds.check; rewardFx(t, pointsFor(itemById(ds.check))); }
+      setHabitAuto(); save(); render();
+    } else if (ds.task) {
+      const item = S.tasks.find((x) => x.id === Number(ds.task));
       if (!item) return;
       item.done = t.checked;
       if (t.checked) { popKey = 'task:' + item.id; rewardFx(t, tab === 'today' ? TASK_PTS : 0); }
-      setHabitAuto();
-      save();
-      render();
-    } else if (t.dataset.habit) {
-      S.habits[t.dataset.habit] = t.checked;
-      if (t.checked) { popKey = 'h:' + t.dataset.habit; rewardFx(t, HABIT_PTS); }
-      save();
-      renderLog();
-      renderHud();
-    } else if (t.dataset.ci) {
-      ci.checks[t.dataset.ci] = t.checked;
-      if (t.checked) { popKey = 'ci:' + t.dataset.ci; rewardFx(t, WEIGHTS[t.dataset.ci]); }
+      setHabitAuto(); save(); render();
+    } else if (ds.habit) {
+      S.habits[ds.habit] = t.checked;
+      if (t.checked) { popKey = 'h:' + ds.habit; rewardFx(t, HABIT_PTS); }
+      save(); renderLog(); renderHud();
+    } else if (ds.ci) {
+      ci.checks[ds.ci] = t.checked;
+      if (t.checked) { popKey = 'ci:' + ds.ci; rewardFx(t, pointsFor(itemById(ds.ci))); }
       renderToday();
-    } else if (t.dataset.cih) {
-      ci[t.dataset.cih] = t.checked;
-      if (t.checked) { popKey = 'cih:' + t.dataset.cih; rewardFx(t, t.dataset.cih === 'reset' ? 0 : HABIT_PTS); }
+    } else if (ds.cih) {
+      ci.h[ds.cih] = t.checked;
+      if (t.checked) { popKey = 'cih:' + ds.cih; rewardFx(t, HABIT_PTS); }
       renderToday();
+    } else if (ds.cireset) {
+      ci.reset = t.checked;
+      popKey = 'cireset';
+      renderToday();
+    } else if (ds.statson) {
+      S.cfg.stats.on[ds.statson] = t.checked; save();
+    } else if (ds.ledit && ds.f === 'required') {
+      const it = L(ds.ledit)[Number(ds.i)];
+      if (it) { if (t.checked) delete it.optional; else it.optional = true; }
+      cfgChanged(true);
+    } else if (ds.ledit && ds.f === 'min') {
+      renderPage(true);
+    } else if (ds.pref) {
+      const v = Number(t.value);
+      if (ds.pref === 'target') S.cfg.target = clamp(Math.round(v / 5) * 5 || 80, 50, 100);
+      if (ds.pref === 'breakMin') { S.cfg.breakMin = clamp(Math.round(v) || 5, 1, 30); if (!(S.run && S.run.key === 'text')) S.timers.text.rem = S.cfg.breakMin * 60; }
+      if (ds.pref === 'smMin') { S.cfg.smMin = clamp(Math.round(v) || 30, 5, 180); if (!(S.run && S.run.key === 'sm30')) S.timers.sm30.rem = S.cfg.smMin * 60; }
+      cfgChanged(true);
     } else if (t.id === 'file-input') {
       const f = t.files && t.files[0];
       if (!f) return;
@@ -1646,14 +2626,40 @@
   });
 
   document.addEventListener('input', (e) => {
-    const k = e.target.dataset && e.target.dataset.note;
-    if (!k) return;
-    S.notes[k] = e.target.value.slice(0, 5000);
-    save();
+    const t = e.target;
+    const ds = t.dataset || {};
+    if (ds.note) { S.notes[ds.note] = t.value.slice(0, 5000); save(); return; }
+    if (ds.tedit) {
+      const task = S.tasks.find((x) => x.id === Number(ds.tedit));
+      if (task) {
+        const d = S.cfg.adminDefaults.find((x) => x.text === task.text && x.tag === task.tag);
+        task.text = t.value.slice(0, 200) || task.text;
+        if (d) d.text = task.text;
+        save(); renderToday();
+      }
+      return;
+    }
+    if (ds.ledit && ds.f !== 'required') {
+      const it = L(ds.ledit)[Number(ds.i)];
+      if (!it) return;
+      if (ds.f === 'label') it.label = t.value.slice(0, 90) || 'Untitled';
+      if (ds.f === 'min') { const v = Math.round(Number(t.value)); if (v > 0) it.min = clamp(v, 1, 600); else delete it.min; }
+      save(); render();
+      return;
+    }
+    if (ds.dedit !== undefined) { const d = S.cfg.adminDefaults[Number(ds.dedit)]; if (d) { d.text = t.value.slice(0, 200) || d.text; save(); } return; }
+    if (ds.hedit !== undefined) {
+      const h = S.cfg.habits[Number(ds.hedit)];
+      if (!h) return;
+      if (ds.f === 'label') { h.label = t.value.slice(0, 90) || 'Untitled'; S.hnames[h.id] = h.label; }
+      if (ds.f === 'when') h.when = t.value;
+      save(); render();
+      return;
+    }
+    if (t.id === 'wipe-input') { $('#wipe-btn').disabled = t.value.trim().toUpperCase() !== 'WIPE'; }
   });
 
   document.querySelectorAll('.seg [data-tag]').forEach((b) => b.addEventListener('click', () => { newTag = b.dataset.tag; renderPlan(); }));
-
   $('#task-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const inp = $('#task-input');
@@ -1661,9 +2667,7 @@
     if (!text) return;
     S.tasks.push({ id: Date.now(), tag: newTag, text: text.slice(0, 200), done: false });
     inp.value = '';
-    save();
-    render();
-    inp.focus();
+    save(); render(); inp.focus();
   });
 
   // ---------- Tick ----------
@@ -1677,44 +2681,30 @@
       if (currentPhase() !== lastCurrent) render();
       else {
         renderClock();
-        const hgSpan = document.querySelector('.away-head span');
-        if (hgSpan && !(S.run && S.run.key === 'text')) renderToday();
+        if (document.querySelector('.away-head span') && !(S.run && S.run.key === 'text')) renderToday();
       }
     }
   }, 500);
-
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') {
-      BG.start();
-      if (S.run && remaining(S.run.key) <= 0) finishTimer();
-      render();
-    } else {
-      BG.stop();
-    }
+    if (document.visibilityState === 'visible') { BG.start(); if (S.run && remaining(S.run.key) <= 0) finishTimer(); render(); }
+    else BG.stop();
   });
 
   // ---------- Install ----------
   let deferredPrompt = null;
   const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    if (!standalone) $('#install-row').hidden = false;
-  });
-  window.addEventListener('appinstalled', () => { deferredPrompt = null; $('#install-row').hidden = true; toast('Installed.'); });
+  let canShareFiles = false;
+  try { canShareFiles = !!(navigator.canShare && navigator.canShare({ files: [new File(['{}'], 'x.json', { type: 'application/json' })] })); } catch (e) {}
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+  window.addEventListener('appinstalled', () => { deferredPrompt = null; toast('Installed.'); });
   async function triggerInstall() {
     if (!deferredPrompt) return;
     deferredPrompt.prompt();
     try { await deferredPrompt.userChoice; } catch (e) {}
     deferredPrompt = null;
-    $('#install-row').hidden = true;
-  }
-  if (!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) $('#ios-hint').hidden = false;
-  if (navigator.canShare) {
-    try { if (navigator.canShare({ files: [new File(['{}'], 'x.json', { type: 'application/json' })] })) $('#share-btn').hidden = false; } catch (e) {}
+    renderPage(true);
   }
 
-  // Fallback home-screen icon, used only when no icon file is set above
   (function touchIcon() {
     const link = document.getElementById('ios-touch-icon');
     if (!link || link.getAttribute('href')) return;
@@ -1740,7 +2730,6 @@
   render();
   BG.start();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => renderJourney());
-
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}); });
   }
