@@ -293,23 +293,6 @@
   .break { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--line); margin-bottom: 10px; }
   .break b { font-family: var(--display); font-size: 26px; font-variant-numeric: tabular-nums; color: var(--text); }
 
-  /* Timer chip */
-  .tbtn {
-    flex: none;
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 8px 13px 8px 10px;
-    border-radius: 999px;
-    border: 1px solid color-mix(in srgb, var(--glow) 55%, transparent);
-    background: color-mix(in srgb, var(--glow) 12%, transparent);
-    color: color-mix(in srgb, var(--glow) 50%, white);
-    font-weight: 650; font-size: 14px; font-variant-numeric: tabular-nums;
-  }
-  .tbtn svg { width: 15px; height: 15px; fill: currentColor; }
-  .tbtn .i-pause { display: none; }
-  .tbtn.running { background: var(--glow); color: #0B0F1A; box-shadow: 0 0 16px var(--glow); }
-  .tbtn.running .i-play { display: none; }
-  .tbtn.running .i-pause { display: block; }
-  .tbtn.finished { opacity: 0.55; }
   .extras { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 14px 2px 0; font-size: 14px; color: var(--muted); }
   .next-up { margin: 22px 2px 0; color: var(--muted); font-size: 15px; text-align: center; }
   .next-up strong { color: var(--text); font-weight: 650; }
@@ -387,30 +370,6 @@
   .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--text); transition: transform 0.25s var(--ease); }
   .switch[aria-checked="true"] { background: #C58E36; }
   .switch[aria-checked="true"]::after { transform: translateX(20px); background: #FFF4D6; }
-
-  /* Floating timer */
-  .tpill {
-    position: fixed; left: 50%;
-    bottom: calc(88px + env(safe-area-inset-bottom));
-    transform: translateX(-50%);
-    width: min(528px, calc(100% - 24px));
-    z-index: 40;
-    border-radius: 16px;
-    overflow: hidden;
-    background: rgba(13, 17, 30, 0.94);
-    border: 1px solid color-mix(in srgb, var(--glow) 55%, transparent);
-    box-shadow: 0 0 24px color-mix(in srgb, var(--glow) 25%, transparent), 0 14px 34px rgba(0,0,0,0.5);
-    animation: rise 0.45s var(--ease);
-  }
-  @keyframes rise { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
-  .tpill-bar { height: 3px; background: rgba(255,255,255,0.08); }
-  .tpill-bar i { display: block; height: 100%; width: 0; background: var(--glow); box-shadow: 0 0 8px var(--glow); transition: width 0.5s linear; }
-  .tpill-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 16px; }
-  .tpill-row > div { flex: 1; min-width: 0; }
-  .tpill-label { font-size: 13px; color: var(--muted); }
-  .tpill-time { font-family: var(--display); font-size: 22px; font-variant-numeric: tabular-nums; line-height: 1.15; }
-  .pbtn { padding: 9px 14px; border-radius: 11px; background: rgba(255,255,255,0.07); border: 1px solid var(--line2); font-weight: 650; font-size: 14px; }
-  .pbtn.main { background: linear-gradient(180deg, #F3D486, #C58E36); color: #1C1306; border-color: transparent; }
 
   /* Tab bar */
   .tabbar {
@@ -542,6 +501,7 @@
   .btn.danger { border-color: rgba(226, 86, 110, 0.6); color: #F2A3B0; }
   .btn.danger.armed, .btn.danger:not(:disabled):active { background: #B33A50; color: #fff; }
   .btn:disabled { opacity: 0.4; cursor: default; }
+  .cfg-row .input.time { width: 140px; flex: none; text-align: center; padding: 9px 10px; color-scheme: dark; }
   .field-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .field-row .input { width: 96px; text-align: right; }
 
@@ -713,7 +673,7 @@
 
       <div class="sect">Always</div>
       <div class="panel"><ul class="rule-list">
-        <li><strong>Sleep bounds</strong><p>Up at 08:30. Phone outside the bedroom by 23:55. Asleep at 00:30.</p></li>
+        <li><strong>Sleep bounds</strong><p>Up at <span data-t="wake">08:30</span>. Phone outside the bedroom by <span data-t="phoneout">23:55</span>. Asleep at <span data-t="sleep">00:30</span>.</p></li>
         <li><strong>Friction over willpower</strong><p>Rely on physical boundaries, like where the phone is and how close the desk is.</p></li>
         <li><strong>Work before play</strong><p>Deep work and admin unlock free time. Never the other way round.</p></li>
         <li><strong>Close your loops</strong><p>Finish what’s open before changing rooms or activities.</p></li>
@@ -721,7 +681,7 @@
 
       <div class="sect">Staying on track</div>
       <div class="panel"><ul class="rule-list">
-        <li><strong>No easy spots</strong><p>During deep work, admin and wind-down: no couch, bed, reclining or passive rest until the phase is done. Allowed again in free time, or at 23:50 once night duties are finished.</p></li>
+        <li><strong>No easy spots</strong><p>During deep work, admin and wind-down: no couch, bed, reclining or passive rest until the phase is done. Allowed again in free time, or at <span data-t="bed">23:50</span> once night duties are finished.</p></li>
         <li><strong>Phone during work</strong><p>Out of the room. Texts only in 5-minute breaks between blocks, then it goes away again.</p></li>
         <li><strong>Pauses for meals, classes and errands</strong><p>Stop work. The phone stays at the desk during meals. Texting freely while travelling is fine.</p></li>
         <li><strong>Coming back in</strong><p>Keys and phone down and away, straight to the desk without touching the couch, then carry on with the current phase.</p></li>
@@ -730,18 +690,18 @@
       <div class="sect">When things go off-plan</div>
       <div class="panel"><ul class="rule-list">
         <li><details id="cont-A"><summary><span class="letter"><b>A</b></span><span class="sum-text">Night out<small>The minimum the next day</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
-          <div class="det-body"><p>Up by 13:30 (5 h sleep at most), 10 min of sunlight, 1.5 h study and 45 min light gym. Then the day is free.</p><p>Pick “Night out” in the morning check-in, or switch now.</p>
+          <div class="det-body"><p>Up by <span data-t="lateWake">13:30</span> (5 h sleep at most), 10 min of sunlight, 1.5 h study and 45 min light gym. Then the day is free.</p><p>Pick “Night out” in the morning check-in, or switch now.</p>
             <div class="btn-row"><button class="btn" data-action="mode" data-mode="A">Switch to night-out plan</button></div></div></details></li>
         <li><details id="cont-B"><summary><span class="letter"><b>B</b></span><span class="sum-text">Slip-up<small>Caught yourself drifting</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
           <div class="det-body"><p>Phone away first. At the desk: give the next small physical step 15 minutes. Away from the desk: change room and say one prayer.</p></div></details></li>
         <li><details id="cont-C"><summary><span class="letter"><b>C</b></span><span class="sum-text">Disruption<small>The day got knocked off course</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
-          <div class="det-body"><p>Your own doing: use free time to finish deep work and admin. The 23:00 cutoff still holds.</p><p>Real emergency: drop the lowest-priority study task.</p></div></details></li>
+          <div class="det-body"><p>Your own doing: use free time to finish deep work and admin. The <span data-t="cutoff">23:00</span> cutoff still holds.</p><p>Real emergency: drop the lowest-priority study task.</p></div></details></li>
         <li><details id="cont-D"><summary><span class="letter"><b>D</b></span><span class="sum-text">Intrusive worry<small>A thought won’t let go</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
           <div class="det-body"><p>Write one sarcastic line agreeing with the worst case. No debate. Then do the next physical step.</p>
             <label class="field"><span class="sr">Your line</span><input class="input" id="worry-input" placeholder="Sure, and then I’ll live in a cave." autocomplete="off" /></label>
             <div class="btn-row"><button class="btn" data-action="worry">Done, next step</button></div></div></details></li>
-        <li><details id="cont-E"><summary><span class="letter"><b>E</b></span><span class="sum-text">Late return<small>Home after 23:00</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
-          <div class="det-body"><p>The door is the cutoff. Dog, hygiene, phone out, asleep by 00:30. Read or pray only if there’s time.</p><p>Don’t open the app that night. Pick “Home after 23:00” in the next morning’s check-in.</p></div></details></li>
+        <li><details id="cont-E"><summary><span class="letter"><b>E</b></span><span class="sum-text">Late return<small>Home after <span data-t="cutoff">23:00</span></small></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="det-body"><p>The door is the cutoff. Dog, hygiene, phone out, asleep by <span data-t="sleep">00:30</span>. Read or pray only if there’s time.</p><p>Don’t open the app that night. Pick “Home after <span data-t="cutoff">23:00</span>” in the next morning’s check-in.</p></div></details></li>
         <li><details id="cont-F"><summary><span class="letter"><b>F</b></span><span class="sum-text">Two days off track<small>Lock, wipe, half, fix</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
           <div class="det-body"><p>Hit wind-down tonight. Tomorrow: clear the backlog, then 45 min gym, 45 min study and up to 2 admin tasks with every rule at full strength. Free time after that. The full routine comes back after one clean half day.</p>
             <label class="field"><span>One trigger</span><input class="input" id="in-trigger" data-note="trigger" placeholder="What set it off" autocomplete="off" /></label>
@@ -752,7 +712,7 @@
 
     <section class="view" id="view-log" aria-label="Log" hidden>
       <h2>Log</h2>
-      <p class="lede">Copy it into the notebook. Anything after 23:00 gets ticked in tomorrow’s check-in.</p>
+      <p class="lede">Copy it into the notebook. Anything after <span data-t="cutoff">23:00</span> gets ticked in tomorrow’s check-in.</p>
       <div class="panel mom-card" id="mom-card"></div>
 
       <div class="sect">Habits today</div>
@@ -769,15 +729,6 @@
       </div>
     </section>
   </main>
-</div>
-
-<div class="tpill" id="tpill" hidden>
-  <div class="tpill-bar"><i id="tpill-fill"></i></div>
-  <div class="tpill-row">
-    <div><div class="tpill-label" id="tpill-label"></div><div class="tpill-time" id="tpill-time">00:00</div></div>
-    <button class="pbtn main" data-action="pill-toggle" id="tpill-toggle">Pause</button>
-    <button class="pbtn" data-action="pill-reset">Reset</button>
-  </div>
 </div>
 
 <nav class="tabbar" aria-label="Sections">
@@ -874,9 +825,30 @@
     p1:    { name: 'Deep work', hint: 'All required items unlock admin.', timed: true, gate: true },
     p3:    { name: 'Free time', hint: 'Optional ticks during free time.', timed: false, gate: false },
     night: { name: 'Wind-down', hint: 'Ticked in the next morning’s check-in.', timed: false, gate: false },
-    late:  { name: 'Late return', hint: 'Ticked in the check-in after a night home after 23:00.', timed: false, gate: false },
+    late:  { name: 'Late return', hint: 'Ticked in the check-in after a night you got home after devices-off time.', timed: false, gate: false },
     med:   { name: 'Recovery (night-out plan)', hint: 'All required items unlock free time.', timed: true, gate: true },
     half:  { name: 'Reset day', hint: 'All required items unlock free time.', timed: true, gate: true }
+  };
+
+  const DEFAULT_TIMES = { wake: '08:30', cutoff: '23:00', bed: '23:50', phoneout: '23:55', sleep: '00:30', lateWake: '13:30', dayStart: '05:00' };
+  const TIME_FIELDS = [
+    ['wake', 'Wake up', 'Morning target in habits and rules.'],
+    ['cutoff', 'Devices off', 'Wind-down starts and the app locks.'],
+    ['bed', 'Couch and bed allowed', 'Once night duties are done.'],
+    ['phoneout', 'Phone outside the bedroom', 'Goodnight text before this.'],
+    ['sleep', 'Asleep by', 'Last step of the night.'],
+    ['lateWake', 'Latest wake after a night out', 'Used in the night-out plan.'],
+    ['dayStart', 'App unlocks and check-in opens', 'Also where one day ends and the next begins.']
+  ];
+  const TOKENS = { wake: 'wake', cutoff: 'cutoff', bed: 'bed', phoneout: 'phoneout', sleep: 'sleep', latewake: 'lateWake', daystart: 'dayStart' };
+  // Earlier versions stored these labels with fixed times; they switch to live times.
+  const OLD_LABELS = {
+    'Devices off at 23:00, WhatsApp only': 'Devices off at {cutoff}, WhatsApp only',
+    'Phone charging outside the bedroom by 23:55': 'Phone charging outside the bedroom by {phoneout}',
+    'Asleep by 00:30': 'Asleep by {sleep}',
+    'Up by 13:30, 5 h sleep at most': 'Up by {latewake}, 5 h sleep at most',
+    'Up at 08:30 without the phone': 'Up at {wake} without the phone',
+    'Devices off at 23:00': 'Devices off at {cutoff}'
   };
 
   const DEFAULT_CFG = () => ({
@@ -884,23 +856,22 @@
       setup: [{ id: 's_bath', label: 'Bathroom' }, { id: 's_dress', label: 'Dressed' }, { id: 's_bf', label: 'Breakfast' }, { id: 's_plan', label: 'Write today’s plan', flag: 'plan' }],
       p1: [{ id: 'p1_gym', label: 'Gym', min: 90 }, { id: 'p1_aero', label: 'Aerospace study', min: 120 }],
       p3: [{ id: 'p3_hobby', label: 'Hobby', flag: 'hobby' }, { id: 'p3_zero', label: 'No games, no studying' }],
-      night: [{ id: 'p4_cut', label: 'Devices off at 23:00, WhatsApp only' }, { id: 'p4_duties', label: 'Walked the dog, hygiene, chores' }, { id: 'p4_lock', label: 'Phone charging outside the bedroom by 23:55' }, { id: 'p4_sleep', label: 'Asleep by 00:30', flag: 'sleep' }],
-      late: [{ id: 'e_door', label: 'Devices off as soon as I got in' }, { id: 'e_dog', label: 'Walked the dog' }, { id: 'e_hyg', label: 'Hygiene' }, { id: 'e_phone', label: 'Phone charging outside the bedroom' }, { id: 'e_sleep', label: 'Asleep by 00:30', flag: 'sleep' }],
-      med: [{ id: 'med_wake', label: 'Up by 13:30, 5 h sleep at most' }, { id: 'med_sun', label: '10 min of outdoor sunlight' }, { id: 'med_study', label: 'Study', min: 90 }, { id: 'med_gym', label: 'Light gym', min: 45 }],
+      night: [{ id: 'p4_cut', label: 'Devices off at {cutoff}, WhatsApp only' }, { id: 'p4_duties', label: 'Walked the dog, hygiene, chores' }, { id: 'p4_lock', label: 'Phone charging outside the bedroom by {phoneout}' }, { id: 'p4_sleep', label: 'Asleep by {sleep}', flag: 'sleep' }],
+      late: [{ id: 'e_door', label: 'Devices off as soon as I got in' }, { id: 'e_dog', label: 'Walked the dog' }, { id: 'e_hyg', label: 'Hygiene' }, { id: 'e_phone', label: 'Phone charging outside the bedroom' }, { id: 'e_sleep', label: 'Asleep by {sleep}', flag: 'sleep' }],
+      med: [{ id: 'med_wake', label: 'Up by {latewake}, 5 h sleep at most' }, { id: 'med_sun', label: '10 min of outdoor sunlight' }, { id: 'med_study', label: 'Study', min: 90 }, { id: 'med_gym', label: 'Light gym', min: 45 }],
       half: [{ id: 'f_wipe', label: 'Clear the backlog' }, { id: 'f_gym', label: 'Gym', min: 45 }, { id: 'f_study', label: 'Study', min: 45 }, { id: 'f_p2', label: 'Up to 2 admin or study tasks' }, { id: 'f_fix', label: 'Note one trigger and one fix', flag: 'fix', optional: true }]
     },
     adminDefaults: [{ tag: 'STUDY', text: 'Extra aerospace problem set' }, { tag: 'ADMIN', text: 'Inbox and logistics' }],
     habits: [
-      { id: 'wake', label: 'Up at 08:30 without the phone', when: 'morning' },
+      { id: 'wake', label: 'Up at {wake} without the phone', when: 'morning' },
       { id: 'p2', label: 'Admin finished before free time', when: 'auto-admin' },
       { id: 'sm', label: 'Social media under 30 minutes', when: 'checkin' },
-      { id: 'cut', label: 'Devices off at 23:00', when: 'item:p4_cut' }
+      { id: 'cut', label: 'Devices off at {cutoff}', when: 'item:p4_cut' }
     ],
     target: 80,
     alpha: 0.2,
     missed: 'zero',
-    breakMin: 5,
-    smMin: 30,
+    times: { ...DEFAULT_TIMES },
     stats: {
       order: ['momentum', 'score', 'habits', 'calendar', 'deep', 'admin', 'nights', 'weekdays', 'runs', 'habitgrid', 'points', 'daytypes'],
       on: { momentum: true, score: true, habits: true, calendar: true, deep: true, admin: true, nights: true, weekdays: true, runs: true, habitgrid: false, points: false, daytypes: false }
@@ -920,15 +891,22 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const isDate = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
 
+  let DAY_START = 300;
+  let TIMES = { ...DEFAULT_TIMES };
+  const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const nowMin = (d = new Date()) => d.getHours() * 60 + d.getMinutes();
+  const inWindow = (m, a, b) => (a <= b ? m >= a && m < b : m >= a || m < b);
+  const untilMin = (target, m = nowMin()) => (target - m + 1440) % 1440;
+  function tok(str) { return String(str ?? '').replace(/\{(wake|cutoff|bed|phoneout|sleep|latewake|daystart)\}/g, (_, k) => TIMES[TOKENS[k]]); }
   function logicalDay(d = new Date()) {
-    const x = new Date(d.getTime() - 5 * 3600e3);
+    const x = new Date(d.getTime() - DAY_START * 60e3);
     return `${x.getFullYear()}-${pad2(x.getMonth() + 1)}-${pad2(x.getDate())}`;
   }
   function parseDay(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); }
   function addDays(s, n) { const d = parseDay(s); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
   function shortDay(s) { return parseDay(s).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); }
   function longDay(s) { return parseDay(s).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); }
-  function isNight(d = new Date()) { const h = d.getHours(); return h >= 23 || h < 5; }
+  function isNight(d = new Date()) { return inWindow(nowMin(d), toMin(TIMES.cutoff), toMin(TIMES.dayStart)); }
   function fmtDur(min) {
     if (!min) return '';
     const h = Math.floor(min / 60), m = min % 60;
@@ -940,7 +918,7 @@
   function cleanItem(x) {
     if (!x || typeof x !== 'object' || typeof x.label !== 'string') return null;
     const id = typeof x.id === 'string' && /^[a-z0-9_]{1,30}$/.test(x.id) ? x.id : uid();
-    const it = { id, label: x.label.slice(0, 90) };
+    const it = { id, label: (OLD_LABELS[x.label] || x.label).slice(0, 90) };
     if (typeof x.min === 'number' && isFinite(x.min) && x.min > 0) it.min = clamp(Math.round(x.min), 1, 600);
     if (x.optional) it.optional = true;
     if (['plan', 'hobby', 'fix', 'sleep'].includes(x.flag)) it.flag = x.flag;
@@ -967,14 +945,13 @@
         while (seen.has(id)) id = uid();
         seen.add(id);
         const when = typeof h.when === 'string' && /^(day|checkin|morning|auto-admin|item:[a-z0-9_]{1,30})$/.test(h.when) ? h.when : 'day';
-        return { id, label: h.label.slice(0, 90), when };
+        return { id, label: (OLD_LABELS[h.label] || h.label).slice(0, 90), when };
       });
     }
     if (typeof raw.target === 'number') cfg.target = clamp(Math.round(raw.target / 5) * 5, 50, 100);
     if ([0.1, 0.2, 0.33].includes(raw.alpha)) cfg.alpha = raw.alpha;
     if (raw.missed === 'skip' || raw.missed === 'zero') cfg.missed = raw.missed;
-    if (typeof raw.breakMin === 'number') cfg.breakMin = clamp(Math.round(raw.breakMin), 1, 30);
-    if (typeof raw.smMin === 'number') cfg.smMin = clamp(Math.round(raw.smMin), 5, 180);
+    if (raw.times && typeof raw.times === 'object') for (const k of Object.keys(DEFAULT_TIMES)) if (typeof raw.times[k] === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(raw.times[k])) cfg.times[k] = raw.times[k];
     if (raw.stats && Array.isArray(raw.stats.order)) {
       const known = d.stats.order;
       const order = raw.stats.order.filter((k) => known.includes(k));
@@ -1005,14 +982,6 @@
   function sanitize(raw) {
     raw = raw && typeof raw === 'object' ? raw : {};
     const cfg = sanitizeCfg(raw.cfg);
-    const timers = { text: { rem: cfg.breakMin * 60 }, sm30: { rem: cfg.smMin * 60 } };
-    if (raw.timers && typeof raw.timers === 'object') {
-      for (const k in timers) {
-        const r = raw.timers[k] && raw.timers[k].rem;
-        const max = k === 'text' ? cfg.breakMin * 60 : cfg.smMin * 60;
-        if (typeof r === 'number' && isFinite(r) && r >= 0) timers[k].rem = Math.min(max, Math.floor(r));
-      }
-    }
     const m = raw.mode ?? raw.scenario;
     const checks = {};
     if (raw.checks && typeof raw.checks === 'object') for (const k of Object.keys(raw.checks)) if (/^[a-z0-9_]{1,30}$/.test(k)) checks[k] = !!raw.checks[k];
@@ -1032,12 +1001,6 @@
     const n = raw.notes || {};
     const str = (v) => (typeof v === 'string' ? v.slice(0, 5000) : '');
 
-    let run = null;
-    if (raw.run && timers[raw.run.key] && typeof raw.run.endsAt === 'number' && isFinite(raw.run.endsAt)) {
-      const max = raw.run.key === 'text' ? cfg.breakMin * 60e3 : cfg.smMin * 60e3;
-      if (raw.run.endsAt > Date.now()) run = { key: raw.run.key, endsAt: Math.min(raw.run.endsAt, Date.now() + max) };
-      else timers[raw.run.key].rem = 0;
-    }
     const since = {};
     if (raw.since && typeof raw.since === 'object') for (const k of ['p1', 'p2', 'med', 'half']) if (typeof raw.since[k] === 'number' && isFinite(raw.since[k])) since[k] = raw.since[k];
 
@@ -1049,6 +1012,8 @@
     cfg.habits.forEach((h) => { hnames[h.id] = h.label; });
 
     const xpRaw = typeof raw.xp === 'number' ? raw.xp : raw.bankedXp;
+    TIMES = cfg.times;
+    DAY_START = toMin(cfg.times.dayStart);
     return {
       v: 4,
       mode: JOURNEY[m] ? m : 'normal',
@@ -1058,9 +1023,6 @@
       history,
       hnames,
       notes: { events: str(n.events), hobby: str(n.hobby), review: str(n.review), adj: str(n.adj), trigger: str(n.trigger), fix: str(n.fix) },
-      timers,
-      run,
-      last: timers[raw.last] ? raw.last : run ? run.key : null,
       since,
       xp: typeof xpRaw === 'number' && isFinite(xpRaw) && xpRaw >= 0 ? Math.floor(xpRaw) : 0,
       sound: raw.sound !== false,
@@ -1101,20 +1063,17 @@
     if (it.min) return Math.max(25, Math.round((it.min * 5) / 3 / 5) * 5);
     return LEGACY_PTS[it.id] ?? 25;
   }
-  function tmin(k) { return k === 'text' ? S.cfg.breakMin : S.cfg.smMin; }
   function itemLabel(it) {
-    let l = it.label;
-    if (it.flag === 'hobby' && S.notes.hobby) l = `${it.label}: ${S.notes.hobby}`;
+    let l = tok(it.label);
+    if (it.flag === 'hobby' && S.notes.hobby) l = `${l}: ${S.notes.hobby}`;
     return it.min ? `${l}, ${fmtDur(it.min)}` : l;
   }
   function phaseSub(ph) {
     if (ph === 'p1') {
       const items = L('p1');
       if (!items.length) return 'No deep work blocks set up.';
-      return items.map((i) => (i.min ? `${fmtDur(i.min)} ${i.label.charAt(0).toLowerCase() + i.label.slice(1)}` : i.label)).join(' and ') + '.';
+      return items.map((i) => { const l = tok(i.label); return i.min ? `${fmtDur(i.min)} ${l.charAt(0).toLowerCase() + l.slice(1)}` : l; }).join(' and ') + '.';
     }
-    if (ph === 'p3') return `Hobbies, texting, up to ${S.cfg.smMin} min of social media. No games, no studying.`;
-    if (ph === 'free') return `Up to ${S.cfg.smMin} min of social media. No games, no extra studying.`;
     return PHASES[ph].sub;
   }
 
@@ -1137,7 +1096,7 @@
     if (h.when === 'morning') return 'Ticked in the morning check-in';
     if (h.when === 'auto-admin') return 'Automatic when admin is done before free time';
     const it = itemById(h.when.slice(5));
-    return it ? `Follows “${it.label}”` : 'Follows a checklist item that was removed';
+    return it ? `Follows “${tok(it.label)}”` : 'Follows a checklist item that was removed';
   }
 
   // ---------- Points ----------
@@ -1178,87 +1137,6 @@
     if (ph === 'free' && S.mode === 'A' && !complete('med')) return 'Free time unlocks once the recovery steps are done.';
     if (ph === 'free' && S.mode === 'F' && !complete('half')) return 'Free time unlocks once the reset steps are done.';
     return null;
-  }
-
-  // ---------- Timers (only while the phone is in hand) ----------
-  const TLABEL = { text: 'Text break', sm30: 'Social media' };
-  function remaining(k) {
-    if (S.run && S.run.key === k) return Math.max(0, Math.ceil((S.run.endsAt - Date.now()) / 1000));
-    return S.timers[k].rem;
-  }
-  function fmt(sec) {
-    const s = Math.max(0, Math.floor(sec));
-    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
-    return h ? `${h}:${pad2(m)}:${pad2(r)}` : `${pad2(m)}:${pad2(r)}`;
-  }
-  function startTimer(k) {
-    if (S.run && S.run.key !== k) pauseTimer(true);
-    let rem = S.timers[k].rem;
-    if (rem <= 0) rem = tmin(k) * 60;
-    S.run = { key: k, endsAt: Date.now() + rem * 1000 };
-    S.last = k;
-    save();
-    tone([523, 659]);
-    renderToday();
-    renderTimers();
-  }
-  function pauseTimer(silent) {
-    if (!S.run) return;
-    S.timers[S.run.key].rem = remaining(S.run.key);
-    S.run = null;
-    save();
-    if (!silent) { renderToday(); renderTimers(); }
-  }
-  function resetTimer(k) {
-    if (!k) return;
-    if (S.run && S.run.key === k) S.run = null;
-    S.timers[k].rem = tmin(k) * 60;
-    if (S.last === k) S.last = null;
-    save();
-    renderToday();
-    renderTimers();
-  }
-  function finishTimer() {
-    const k = S.run.key;
-    S.timers[k].rem = 0;
-    S.run = null;
-    save();
-    tone([659, 784, 988]);
-    buzz([200, 100, 200]);
-    if (k === 'text') { toast('Break over. Phone out of the room.', 4200); resetTimer('text'); }
-    else toast(`${S.cfg.smMin} minutes of social media used. Close the apps.`, 4200);
-    renderToday();
-    renderTimers();
-  }
-  function timerBtn(k, label) {
-    return `<button type="button" class="tbtn" data-action="timer" data-timer="${k}" aria-label="${esc(TLABEL[k])} timer, start or pause">
-      <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>
-      <svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
-      <span data-tdisp="${k}">${fmt(remaining(k))}</span></button>${label ? `<span>${label}</span>` : ''}`;
-  }
-  function renderTimers() {
-    document.querySelectorAll('[data-tdisp]').forEach((d) => {
-      const k = d.dataset.tdisp;
-      const r = remaining(k);
-      d.textContent = r === 0 ? 'Done' : fmt(r);
-      const b = d.closest('.tbtn');
-      if (b) {
-        b.classList.toggle('running', !!(S.run && S.run.key === k));
-        b.classList.toggle('finished', r === 0 && !(S.run && S.run.key === k));
-      }
-    });
-    const pill = $('#tpill');
-    const k = S.run ? S.run.key : S.last;
-    const r = k ? remaining(k) : 0;
-    const onToday = tab === 'today' && k === 'text';
-    const show = k && !onToday && currentPhase() !== 'night' && (S.run || (r > 0 && r < tmin(k) * 60));
-    pill.hidden = !show;
-    if (show) {
-      $('#tpill-label').textContent = S.run ? TLABEL[k] : `${TLABEL[k]}, paused`;
-      $('#tpill-time').textContent = fmt(r);
-      $('#tpill-toggle').textContent = S.run ? 'Pause' : 'Resume';
-      $('#tpill-fill').style.width = `${100 - (r / (tmin(k) * 60)) * 100}%`;
-    }
   }
 
   // ---------- Sound, haptics, toast, herald ----------
@@ -1570,16 +1448,15 @@
     const now = new Date();
     $('#date').textContent = now.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
     $('#clock').textContent = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
-    const mins = now.getHours() * 60 + now.getMinutes();
     const cur = currentPhase();
     let a = '';
-    if (cur === 'night') a = 'WhatsApp only until morning';
-    else { const d = 23 * 60 - mins; a = d >= 60 ? `Devices off in ${Math.floor(d / 60)} h ${d % 60} min` : `Devices off in ${d} min`; }
+    if (cur === 'night') a = `WhatsApp only until ${TIMES.dayStart}`;
+    else { const d = untilMin(toMin(TIMES.cutoff)); a = d >= 60 ? `Devices off in ${Math.floor(d / 60)} h ${d % 60} min` : `Devices off in ${d} min`; }
     const rest = PHASES[cur].rest;
     let b = '';
     if (rest === 'lock') b = 'No couch or bed until this phase is done';
     else if (rest === 'free') b = lockedReason(cur) ? '' : 'Couch and bed allowed';
-    else if (rest === 'night') b = 'Bed from 23:50, once night duties are done';
+    else if (rest === 'night') b = `Bed from ${TIMES.bed}, once night duties are done`;
     $('#status-a').textContent = a;
     $('#status-b').textContent = b;
   }
@@ -1599,16 +1476,16 @@
   function checkinHtml() {
     if (!ci) ci = { night: 'normal', checks: {}, h: {}, reset: false };
     const items = ci.night === 'normal' ? L('night') : ci.night === 'late' ? L('late') : [];
-    const seg = [['normal', 'Normal night'], ['late', 'Home after 23:00'], ['out', 'Night out']]
+    const seg = [['normal', 'Normal night'], ['late', `Home after ${TIMES.cutoff}`], ['out', 'Night out']]
       .map(([v, l]) => `<button type="button" data-action="ci-night" data-v="${v}" aria-pressed="${ci.night === v}">${l}</button>`).join('');
     const nightBody = items.length
-      ? `<ul class="list">${items.map((it) => checkRow(it.id, it.label, { attr: `data-ci="${it.id}"`, checked: !!ci.checks[it.id], pop: 'ci:' + it.id })).join('')}</ul>`
+      ? `<ul class="list">${items.map((it) => checkRow(it.id, tok(it.label), { attr: `data-ci="${it.id}"`, checked: !!ci.checks[it.id], pop: 'ci:' + it.id })).join('')}</ul>`
       : ci.night === 'out'
         ? `<p class="lede">Today switches to the night-out plan: ${esc(L('med').map((i) => itemLabel(i).charAt(0).toLowerCase() + itemLabel(i).slice(1)).join(', '))}. Then the day is free.</p>`
         : '<p class="lede">No steps set up for this. Add them in Menu, then Tasks and phases.</p>';
     const yHabits = S.cfg.habits.filter((h) => h.when === 'checkin');
     const mHabits = ci.night === 'out' ? [] : S.cfg.habits.filter((h) => h.when === 'morning');
-    const hRow = (h) => checkRow('h_' + h.id, h.label, { attr: `data-cih="${h.id}"`, checked: !!ci.h[h.id], pts: HABIT_PTS, pop: 'cih:' + h.id });
+    const hRow = (h) => checkRow('h_' + h.id, tok(h.label), { attr: `data-cih="${h.id}"`, checked: !!ci.h[h.id], pts: HABIT_PTS, pop: 'cih:' + h.id });
     return `
       <div class="panel pad"><h3>Last night</h3>
         <div class="seg wide" role="group" aria-label="How last night went">${seg}</div>
@@ -1626,16 +1503,16 @@
   function nightHtml(preview) {
     return `
       <div class="panel pad">
-        <h3>${preview ? 'Tonight, from 23:00' : 'From here, the phone is WhatsApp only'}</h3>
+        <h3>${preview ? `Tonight, from ${TIMES.cutoff}` : 'From here, the phone is WhatsApp only'}</h3>
         <ol class="steps">
-          <li><time>23:00</time><span>Devices off. WhatsApp only, by voice or with the screen dimmed. Nothing but chores until bed.</span></li>
-          <li><time>23:00–23:45</time><span>Walk the dog, hygiene, nightly duties, texts.</span></li>
-          <li><time>23:50–23:55</time><span>Goodnight text. Phone charging outside the bedroom by 23:55.</span></li>
-          <li><time>23:55–00:30</time><span>Pray, read, asleep by 00:30.</span></li>
+          <li><time>${TIMES.cutoff}</time><span>Devices off. WhatsApp only, by voice or with the screen dimmed. Nothing but chores until bed.</span></li>
+          <li><time>${TIMES.cutoff}–${TIMES.bed}</time><span>Walk the dog, hygiene, nightly duties, texts.</span></li>
+          <li><time>${TIMES.bed}–${TIMES.phoneout}</time><span>Goodnight text. Phone charging outside the bedroom by ${TIMES.phoneout}.</span></li>
+          <li><time>${TIMES.phoneout}–${TIMES.sleep}</time><span>Pray, read, asleep by ${TIMES.sleep}.</span></li>
         </ol>
       </div>
       <p class="next-up">You’ll tick these off in tomorrow morning’s check-in.${preview ? '' : ' Close the app now.'}</p>
-      <p class="next-up" style="margin-top:8px">Home after 23:00? The door is the cutoff: dog, hygiene, phone out, asleep by 00:30.</p>`;
+      <p class="next-up" style="margin-top:8px">Home after ${TIMES.cutoff}? The door is the cutoff: dog, hygiene, phone out, asleep by ${TIMES.sleep}.</p>`;
   }
 
   function awayHtml(ph) {
@@ -1645,13 +1522,9 @@
       const mins = Math.max(0, Math.round((Date.now() - since) / 60000));
       when = `Started at ${hm(since)}, ${mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`} ago`;
     }
-    const onBreak = S.run && S.run.key === 'text';
     return `<div class="panel away">
       <div class="away-head"><span class="hg">${sigil('hourglass')}</span><div><strong>Phone out of the room</strong><span>${when}</span></div></div>
-      <p>Tick things off when you pick the phone up for a text break or when a block is done.</p>
-      ${onBreak
-        ? `<div class="break"><span>Text break</span><b data-tdisp="text">${fmt(remaining('text'))}</b></div><button class="btn" data-action="break-end" style="width:100%">Phone away now</button>`
-        : `<button class="btn" data-action="break" style="width:100%">Take a ${S.cfg.breakMin}-min text break</button>`}
+      <p style="margin-bottom:0">Texts only in 5-minute breaks between blocks. Tick things off when you pick the phone up or when a block is done, then put it away again.</p>
     </div>`;
   }
 
@@ -1669,8 +1542,7 @@
 
     const lock = lockedReason(ph);
     if (lock) html += `<div class="banner warn">${esc(lock)}</div>`;
-    const mins = new Date().getHours() * 60 + new Date().getMinutes();
-    if (!view && (ph === 'p3' || ph === 'free') && mins >= 22 * 60 + 30) html += `<div class="banner soon">Wind-down starts at 23:00. Close the app before then; tonight gets ticked off in tomorrow’s check-in.</div>`;
+    if (!view && (ph === 'p3' || ph === 'free') && untilMin(toMin(TIMES.cutoff)) <= 30) html += `<div class="banner soon">Wind-down starts at ${TIMES.cutoff}. Close the app before then; tonight gets ticked off in tomorrow’s check-in.</div>`;
     if (PHASES[ph].away && !view) html += awayHtml(ph);
 
     let list = '';
@@ -1679,7 +1551,7 @@
         ? S.tasks.map((t) => checkRow('task:' + t.id, '', { attr: `data-task="${t.id}"`, checked: t.done, pts: TASK_PTS, html: `<span class="tag">${t.tag === 'ADMIN' ? 'Admin' : 'Study'}</span>${esc(t.text)}`, pop: 'task:' + t.id })).join('')
         : `<li class="empty">No tasks yet. Add this morning’s admin and study tasks in Plan. <button class="link" data-action="tab" data-tab="plan">Open plan</button></li>`;
     } else if (ph === 'free') {
-      list = `<li class="empty">${lock ? 'Finish the steps before this to unlock it.' : 'Nothing to tick here. Enjoy it, and keep an eye on the social media timer.'}</li>`;
+      list = `<li class="empty">${lock ? 'Finish the steps before this to unlock it.' : 'Nothing to tick here. Enjoy it, and keep social media under 30 minutes.'}</li>`;
     } else {
       const items = L(ph);
       list = items.length ? items.map((it) => {
@@ -1695,13 +1567,12 @@
       html += `<button class="btn primary big" data-action="start-deep">Start deep work</button>
         <p class="next-up" style="margin-top:10px">Brush your teeth, then put the phone out of the room.</p>`;
     }
-    if ((ph === 'p3' || ph === 'free') && !lock) html += `<div class="extras">${timerBtn('sm30', 'Social media allowance')}</div>`;
 
     const phases = JOURNEY[S.mode];
     if (!view) {
       const nx = phases[phases.indexOf(cur) + 1];
       let next = '';
-      if (cur === 'p3' || cur === 'free') next = 'Next: <strong>wind-down at 23:00</strong>';
+      if (cur === 'p3' || cur === 'free') next = `Next: <strong>wind-down at ${TIMES.cutoff}</strong>`;
       else if (nx === 'p2') next = `Next: <strong>${esc(PHASES.p2.title)}</strong>, ${S.tasks.length} ${S.tasks.length === 1 ? 'task' : 'tasks'}`;
       else if (nx && ph !== 'setup') next = `Next: <strong>${esc(PHASES[nx].title)}</strong>`;
       if (next) html += `<p class="next-up">${next}</p>`;
@@ -1752,6 +1623,7 @@
     document.querySelectorAll('.seg [data-tag]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tag === newTag)));
   }
   function renderRules() {
+    document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = TIMES[el.dataset.t] || el.textContent; });
     setIfIdle('in-trigger', S.notes.trigger);
     setIfIdle('in-fix', S.notes.fix);
   }
@@ -1769,7 +1641,7 @@
     $('#mom-card').innerHTML = momCardHtml(true);
     $('#habit-list').innerHTML = S.cfg.habits.length ? S.cfg.habits.map((h) => {
       const later = h.when === 'checkin' || h.when.startsWith('item:');
-      return checkRow('h_' + h.id, h.label, { attr: `data-habit="${h.id}"`, checked: habitValue(h), disabled: later, pts: HABIT_PTS, note: whenText(h), pop: 'h:' + h.id });
+      return checkRow('h_' + h.id, tok(h.label), { attr: `data-habit="${h.id}"`, checked: habitValue(h), disabled: later, pts: HABIT_PTS, note: whenText(h), pop: 'h:' + h.id });
     }).join('') : '<li class="empty">No habits set up. Add some in Menu, then Habits.</li>';
     setIfIdle('in-review', S.notes.review);
     setIfIdle('in-adj', S.notes.adj);
@@ -1791,7 +1663,7 @@
     daytypes: { name: 'Day types', desc: 'Normal, recovery and reset days' }
   };
   const NIGHT_COL = { normal: '#d28e05', late: '#9887ef', out: '#00a888' };
-  const NIGHT_LBL = { normal: 'Normal night', late: 'Home after 23:00', out: 'Night out' };
+  const NIGHT_LBL = { normal: 'Normal night', get late() { return `Home after ${TIMES.cutoff}`; }, out: 'Night out' };
   const MODE_COL = { normal: '#d28e05', A: '#9887ef', F: '#00a888' };
   const MODE_STAT_LBL = { normal: 'Normal', A: 'Recovery', F: 'Reset' };
 
@@ -1845,7 +1717,7 @@
     days.forEach(({ e }) => e && e.h && Object.keys(e.h).forEach((k) => { if (!ids.includes(k)) ids.push(k); }));
     return ids;
   }
-  const hname = (id) => (S.cfg.habits.find((h) => h.id === id) || {}).label || S.hnames[id] || id;
+  const hname = (id) => tok((S.cfg.habits.find((h) => h.id === id) || {}).label || S.hnames[id] || id);
 
   function statCard(k, range) {
     const days = statWindow(range);
@@ -1953,7 +1825,7 @@
       const nn = withN.filter((x) => x.e.n && x.e.n.total);
       const stepsR = nn.length ? (nn.reduce((s, x) => s + x.e.n.done, 0) / nn.reduce((s, x) => s + x.e.n.total, 0)) * 100 : null;
       return `<div class="panel stat">${statHead(k, rangeTxt)}
-        ${kpis([[pctTxt(sleepR), 'asleep by 00:30'], [pctTxt(stepsR), 'wind-down steps done'], [`${c.out}`, `night${c.out === 1 ? '' : 's'} out`]])}
+        ${kpis([[pctTxt(sleepR), `asleep by ${TIMES.sleep}`], [pctTxt(stepsR), 'wind-down steps done'], [`${c.out}`, `night${c.out === 1 ? '' : 's'} out`]])}
         <div class="segbar">${seg}</div>
         <div class="legend">${['normal', 'late', 'out'].map((k2) => `<span><i style="background:${NIGHT_COL[k2]}"></i>${NIGHT_LBL[k2]}: ${c[k2]}</span>`).join('')}</div></div>`;
     }
@@ -2056,6 +1928,23 @@
     if (keepScroll) el.scrollTop = top;
   }
 
+  function restoreBlock(what, title, text) {
+    return `<div class="panel pad" style="margin-top:24px"><h3>${esc(title)}</h3><p class="hint" style="margin:0 0 12px">${esc(text)}</p>
+      <button class="btn danger" data-action="arm" data-do="restore-${what}">${esc(title)}</button></div>`;
+  }
+  function restoreDefaults(what) {
+    const d = DEFAULT_CFG();
+    if (what === 'tasks') { S.cfg.lists = d.lists; S.cfg.adminDefaults = d.adminDefaults; }
+    if (what === 'habits') { S.cfg.habits = d.habits; d.habits.forEach((h) => { S.hnames[h.id] = h.label; }); }
+    if (what === 'prefs') { S.cfg.target = d.target; S.cfg.alpha = d.alpha; S.cfg.missed = d.missed; S.cfg.times = d.times; applyTimes(); }
+    lastLevel = null;
+    save();
+    render();
+    renderPage();
+    toast('Defaults restored.');
+  }
+  function applyTimes() { TIMES = S.cfg.times; DAY_START = toMin(TIMES.dayStart); }
+
   function pageStats() {
     const r = S.cfg.range;
     const seg = [[7, '7 days'], [30, '30 days'], [90, '90 days'], [0, 'All']].map(([v, l]) => `<button type="button" data-action="range" data-v="${v}" aria-pressed="${r === v}">${l}</button>`).join('');
@@ -2103,11 +1992,13 @@
         <button class="mini" data-action="d-del" data-i="${i}" aria-label="Delete">${ICON.del}</button>
       </div></li>`).join('');
     return `<p class="lede">Changes save as you type and show up in Today straight away. Ticks you’ve already made stay.</p>
+      <div class="note-box">To show one of your set times in a name, write {wake}, {cutoff}, {bed}, {phoneout}, {sleep} or {latewake}. They update when you change the times in Preferences.</div>
       ${['setup', 'p1'].map(listEditor).join('')}
       <div class="sect">Default admin tasks</div><p class="hint">Added to the list every morning, next to anything left over from the day before.</p>
       <div class="panel pad"><ul class="ed">${defs || '<li class="empty" style="padding-left:0">No default tasks.</li>'}</ul>
         <div class="btn-row add-btn"><button class="btn" data-action="d-add">Add default task</button><button class="btn" data-action="d-apply">Add them to today now</button></div></div>
-      ${['p3', 'night', 'late', 'med', 'half'].map(listEditor).join('')}`;
+      ${['p3', 'night', 'late', 'med', 'half'].map(listEditor).join('')}
+      ${restoreBlock('tasks', 'Restore default tasks and phases', 'Puts every checklist, duration and default admin task back to how it started. Today’s ticks and your history stay.')}`;
   }
   function whenOptions(h) {
     const groups = [['setup', 'Morning setup'], ['p1', 'Deep work'], ['p3', 'Free time'], ['night', 'Wind-down'], ['late', 'Late return'], ['med', 'Recovery'], ['half', 'Reset day']];
@@ -2115,7 +2006,7 @@
       .map(([v, l]) => `<option value="${v}" ${h.when === v ? 'selected' : ''}>${esc(l)}</option>`).join('');
     groups.forEach(([k, n]) => {
       if (!L(k).length) return;
-      o += `<optgroup label="Follows a ${esc(n.toLowerCase())} item">${L(k).map((it) => `<option value="item:${it.id}" ${h.when === 'item:' + it.id ? 'selected' : ''}>${esc(it.label)}</option>`).join('')}</optgroup>`;
+      o += `<optgroup label="Follows a ${esc(n.toLowerCase())} item">${L(k).map((it) => `<option value="item:${it.id}" ${h.when === 'item:' + it.id ? 'selected' : ''}>${esc(tok(it.label))}</option>`).join('')}</optgroup>`;
     });
     return o;
   }
@@ -2131,7 +2022,9 @@
     return `<p class="lede">Your daily score is the share of these habits done, aiming for ${S.cfg.target}%. Pick when each one gets ticked, so nothing asks for the phone when it should be away.</p>
       <div class="panel pad" style="margin-top:16px"><ul class="ed">${rows || '<li class="empty" style="padding-left:0">No habits yet.</li>'}</ul>
       <button class="btn add-btn" data-action="h-add">Add habit</button></div>
-      <div class="note-box">Removing a habit keeps its past results in Statistics, marked as no longer tracked. A habit that follows a checklist item ticks itself when that item is ticked.</div>`;
+      <div class="note-box">Removing a habit keeps its past results in Statistics, marked as no longer tracked. A habit that follows a checklist item ticks itself when that item is ticked.</div>
+      <div class="note-box" style="margin-top:10px">To show one of your set times in a name, write {wake}, {cutoff}, {bed}, {phoneout}, {sleep} or {latewake}. They update when you change the times in Preferences.</div>
+      ${restoreBlock('habits', 'Restore default habits', 'Puts the four original habits back and removes any you added. Their past results stay in Statistics.')}`;
   }
   function pagePrefs() {
     const seg = (name, opts, cur) => `<div class="seg wide" role="group" aria-label="${esc(name)}">${opts.map(([v, l]) => `<button type="button" data-action="pref" data-k="${name}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${esc(l)}</button>`).join('')}</div>`;
@@ -2146,17 +2039,18 @@
         <p class="hint" style="margin:0 0 14px">Slow follows about the last three weeks, normal about the last ten days, fast about the last five.</p>
         <h3>Days without a check-in</h3>${seg('missed', [['zero', 'Count as 0%'], ['skip', 'Skip them']], S.cfg.missed)}
       </div>
-      <div class="sect">Timers</div>
+      <div class="sect">Times</div>
       <div class="panel pad">
-        <div class="field-row"><span>Text break, minutes</span><input class="input" type="number" inputmode="numeric" min="1" max="30" value="${S.cfg.breakMin}" data-pref="breakMin" aria-label="Text break minutes" /></div>
-        <div class="field-row" style="margin-top:10px"><span>Social media allowance, minutes</span><input class="input" type="number" inputmode="numeric" min="5" max="180" value="${S.cfg.smMin}" data-pref="smMin" aria-label="Social media minutes" /></div>
+        ${TIME_FIELDS.map(([k, l, h]) => `<div class="cfg-row"><span>${esc(l)}<small>${esc(h)}</small></span><input class="input time" type="time" value="${S.cfg.times[k]}" data-time="${k}" aria-label="${esc(l)}" /></div>`).join('')}
+        <p class="hint" style="margin:10px 0 0">Changing when the day starts can open the morning check-in early, so change it in the morning, not late at night.</p>
       </div>
       <div class="sect">App</div>
       <div class="panel"><ul class="rule-list">
         <li class="toggle-row"><span>Sounds</span><button class="switch" role="switch" data-action="sound" aria-checked="${S.sound}" aria-label="Sounds"></button></li>
         ${deferredPrompt && !standalone ? '<li class="toggle-row"><span>Install on this device</span><button class="btn" data-action="install">Install</button></li>' : ''}
         ${!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent) ? '<li><p>To install on iPhone: tap Share, then Add to Home Screen.</p></li>' : ''}
-      </ul></div>`;
+      </ul></div>
+      ${restoreBlock('prefs', 'Restore default preferences', 'Puts the target, momentum options and all times back to how they started.')}`;
   }
   function pageBackup() {
     return `<p class="lede">Everything stays on this device. Save a backup now and then, especially before resetting.</p>
@@ -2264,8 +2158,6 @@
   function render() {
     const cur = currentPhase();
     if (['p1', 'p2', 'med', 'half'].includes(cur) && !S.since[cur]) { S.since[cur] = Date.now(); save(); }
-    if (cur === 'night' && S.run) { pauseTimer(true); S.last = null; }
-    if (S.run && S.run.key === 'text' && !PHASES[cur].away) { S.run = null; S.timers.text.rem = tmin('text') * 60; S.last = null; save(); }
     if (lastCurrent && cur !== lastCurrent && lastCurrent !== 'checkin' && ORDER.indexOf(cur) > ORDER.indexOf(lastCurrent)) {
       if (cur === 'night') herald('Wind-down', 'WhatsApp only. Close the app.', PHASES.night.glow);
       else { herald(`${PHASES[lastCurrent].title} complete`, `${PHASES[cur].title} is next.`, PHASES[cur].glow); tone([523, 659, 784, 1047]); }
@@ -2277,7 +2169,6 @@
     renderRules();
     renderLog();
     renderHud();
-    renderTimers();
   }
   function setTab(t) {
     tab = t;
@@ -2290,7 +2181,6 @@
     document.querySelectorAll('.tab').forEach((b) => (b.dataset.tab === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
     document.body.classList.toggle('compact', t !== 'today');
     window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
-    renderTimers();
   }
   function setMode(m) {
     if (!JOURNEY[m]) return;
@@ -2343,8 +2233,7 @@
     S.tasks = seedTasks(S.tasks.filter((t) => !t.done));
     S.notes.events = S.notes.hobby = S.notes.review = S.notes.adj = '';
     S.mode = ci.night === 'out' ? 'A' : ci.reset ? 'F' : 'normal';
-    S.timers = { text: { rem: tmin('text') * 60 }, sm30: { rem: tmin('sm30') * 60 } };
-    S.run = null; S.last = null; S.since = {};
+    S.since = {};
     S.day = logicalDay();
     ci = null; view = null; lastCurrent = null;
     save();
@@ -2358,8 +2247,7 @@
     S.checks = {};
     S.habits = {};
     S.tasks.forEach((t) => { t.done = false; });
-    S.timers = { text: { rem: tmin('text') * 60 }, sm30: { rem: tmin('sm30') * 60 } };
-    S.run = null; S.last = null; S.since = {};
+    S.since = {};
     view = null; lastCurrent = null; lastLevel = null;
     save();
     closeAllPages();
@@ -2369,8 +2257,11 @@
   }
   function resetSettings() {
     const keepRange = S.cfg.range;
+    const keepStats = S.cfg.stats;
     S.cfg = DEFAULT_CFG();
     S.cfg.range = keepRange;
+    S.cfg.stats = keepStats;
+    applyTimes();
     S.cfg.habits.forEach((h) => { S.hnames[h.id] = h.label; });
     lastLevel = null;
     save();
@@ -2381,6 +2272,7 @@
   function wipeAll() {
     try { localStorage.removeItem(KEY); OLD_KEYS.forEach((k) => localStorage.removeItem(k)); } catch (e) {}
     S = sanitize(null);
+    applyTimes();
     S.day = logicalDay();
     ci = null; view = null; lastCurrent = null; lastLevel = null; taskEdit = false;
     save();
@@ -2427,11 +2319,11 @@
     const hv = (h) => (night && h.when === 'checkin' ? !!night.h[h.id] : night && h.when.startsWith('item:') ? !!night.checks[h.when.slice(5)] : habitValue(h));
     const lines = [
       `${S.day} (${MODE_LABEL[S.mode]})`,
-      `Habits: ${S.cfg.habits.map((h) => `${h.label} [${x(hv(h))}]`).join('  ')}`,
-      `Deep work: ${L('p1').map((i) => `${i.label} [${x(S.checks[i.id])}]`).join('  ') || 'none'}`,
+      `Habits: ${S.cfg.habits.map((h) => `${tok(h.label)} [${x(hv(h))}]`).join('  ')}`,
+      `Deep work: ${L('p1').map((i) => `${tok(i.label)} [${x(S.checks[i.id])}]`).join('  ') || 'none'}`,
       `Admin and study: ${S.tasks.map((t) => `[${x(t.done)}] ${t.text}`).join('  ') || 'none'}`
     ];
-    if (night) lines.push(`Night: ${night.night === 'out' ? 'night out' : night.night === 'late' ? 'home after 23:00' : 'normal'}`);
+    if (night) lines.push(`Night: ${night.night === 'out' ? 'night out' : night.night === 'late' ? `home after ${TIMES.cutoff}` : 'normal'}`);
     lines.push(`Work done: ${S.notes.review || '-'}`, `Changes: ${S.notes.adj || '-'}`);
     return lines.join('\n');
   }
@@ -2474,11 +2366,6 @@
         break;
       }
       case 'peek-now': view = null; render(); break;
-      case 'timer': { e.preventDefault(); const k = a.dataset.timer; if (S.run && S.run.key === k) pauseTimer(); else startTimer(k); break; }
-      case 'break': startTimer('text'); break;
-      case 'break-end': resetTimer('text'); toast('Phone away. Back to it.'); break;
-      case 'pill-toggle': if (S.run) pauseTimer(); else if (S.last) startTimer(S.last); break;
-      case 'pill-reset': resetTimer(S.run ? S.run.key : S.last); break;
       case 'mode': setMode(a.dataset.mode); break;
       case 'start-deep': {
         S.checks.s_teeth = true;
@@ -2541,6 +2428,7 @@
           clearTimeout(armed.t); armed = null;
           if (a.dataset.do === 'restart') restartToday();
           if (a.dataset.do === 'settings') resetSettings();
+          if (a.dataset.do.startsWith('restore-')) restoreDefaults(a.dataset.do.slice(8));
         } else {
           if (armed) { armed.el.classList.remove('armed'); armed.el.textContent = armed.txt; clearTimeout(armed.t); }
           const txt = a.textContent;
@@ -2613,9 +2501,15 @@
     } else if (ds.pref) {
       const v = Number(t.value);
       if (ds.pref === 'target') S.cfg.target = clamp(Math.round(v / 5) * 5 || 80, 50, 100);
-      if (ds.pref === 'breakMin') { S.cfg.breakMin = clamp(Math.round(v) || 5, 1, 30); if (!(S.run && S.run.key === 'text')) S.timers.text.rem = S.cfg.breakMin * 60; }
-      if (ds.pref === 'smMin') { S.cfg.smMin = clamp(Math.round(v) || 30, 5, 180); if (!(S.run && S.run.key === 'sm30')) S.timers.sm30.rem = S.cfg.smMin * 60; }
       cfgChanged(true);
+    } else if (ds.time) {
+      if (/^([01]\d|2[0-3]):[0-5]\d$/.test(t.value)) {
+        S.cfg.times[ds.time] = t.value;
+        applyTimes();
+        lastCurrent = currentPhase();
+        cfgChanged(true);
+        toast('Time saved.');
+      } else { t.value = S.cfg.times[ds.time]; }
     } else if (t.id === 'file-input') {
       const f = t.files && t.files[0];
       if (!f) return;
@@ -2673,20 +2567,18 @@
   // ---------- Tick ----------
   let lastMinute = -1;
   setInterval(() => {
-    if (S.run && remaining(S.run.key) <= 0) finishTimer();
-    renderTimers();
     const now = new Date();
     if (now.getMinutes() !== lastMinute) {
       lastMinute = now.getMinutes();
       if (currentPhase() !== lastCurrent) render();
       else {
         renderClock();
-        if (document.querySelector('.away-head span') && !(S.run && S.run.key === 'text')) renderToday();
+        if (document.querySelector('.away-head span')) renderToday();
       }
     }
-  }, 500);
+  }, 1000);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') { BG.start(); if (S.run && remaining(S.run.key) <= 0) finishTimer(); render(); }
+    if (document.visibilityState === 'visible') { BG.start(); render(); }
     else BG.stop();
   });
 
