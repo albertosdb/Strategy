@@ -1,0 +1,2394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AERO-VALKYRIE // Master Life Strategy RPG</title>
+<style>
+  :root {
+    --bg-deep: #06080d;
+    --bg-panel: rgba(14, 19, 30, 0.84);
+    --bg-card: rgba(19, 26, 41, 0.9);
+    --bg-card-hover: rgba(26, 36, 56, 0.96);
+    --border-dim: rgba(71, 93, 133, 0.28);
+    --border-gold: rgba(234, 179, 8, 0.45);
+    --border-cyan: rgba(56, 189, 248, 0.45);
+    --text-main: #eef2ff;
+    --text-muted: #94a3b8;
+    --text-dim: #52607a;
+    --gold: #f59e0b;
+    --gold-bright: #fcd34d;
+    --gold-glow: rgba(245, 158, 11, 0.32);
+    --cyan: #38bdf8;
+    --cyan-glow: rgba(56, 189, 248, 0.32);
+    --emerald: #10b981;
+    --emerald-glow: rgba(16, 185, 129, 0.32);
+    --crimson: #ef4444;
+    --crimson-glow: rgba(239, 68, 68, 0.35);
+    --violet: #a855f7;
+    --font-display: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    --font-ui: "Rajdhani", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.45;
+    overflow-x: hidden;
+    min-height: 100vh;
+    padding-top: 74px;
+    padding-bottom: 90px;
+  }
+
+  /* AMBIENT PARTICLE & ORBITAL CANVAS */
+  #cosmos-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* VIGNETTE & SCANLINE OVERLAY */
+  .vignette {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 50% 35%, transparent 45%, rgba(3, 5, 9, 0.78) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* TOP RPG CHARACTER HUD */
+  .hud-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 900;
+    background: rgba(9, 13, 22, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-gold);
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6);
+  }
+
+  .hud-inner {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 8px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  /* CHARACTER AVATAR & XP */
+  .char-block {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .crest {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(56, 189, 248, 0.15));
+    border: 1px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--gold-bright);
+    box-shadow: 0 0 18px var(--gold-glow);
+    position: relative;
+    animation: crestPulse 3.5s ease-in-out infinite;
+  }
+
+  @keyframes crestPulse {
+    0%, 100% { box-shadow: 0 0 12px var(--gold-glow); transform: scale(1); }
+    50% { box-shadow: 0 0 24px rgba(245, 158, 11, 0.55); transform: scale(1.04); }
+  }
+
+  .char-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .char-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .char-name {
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--gold-bright);
+    text-transform: uppercase;
+  }
+
+  .lvl-badge {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: rgba(245, 158, 11, 0.18);
+    border: 1px solid var(--gold);
+    color: var(--gold-bright);
+  }
+
+  .xp-track {
+    width: 210px;
+    height: 7px;
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 4px;
+    border: 1px solid var(--border-dim);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .xp-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--gold), var(--cyan));
+    box-shadow: 0 0 12px var(--cyan-glow);
+    transition: width 0.55s var(--spring);
+    position: relative;
+  }
+
+  .xp-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+    animation: shimmer 2.2s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  .xp-caption {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  /* STATUS AURAS & ACTION CONTROLS */
+  .hud-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .aura-pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 4px;
+    border: 1px solid var(--border-dim);
+    background: rgba(15, 22, 36, 0.9);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 0.2s var(--bounce), box-shadow 0.2s, border-color 0.2s;
+  }
+
+  .aura-pill:hover {
+    transform: translateY(-2px);
+  }
+
+  .aura-debuff {
+    border-color: var(--crimson);
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.14);
+    box-shadow: 0 0 14px rgba(239, 68, 68, 0.22);
+    animation: debuffPulse 2.4s infinite;
+  }
+
+  @keyframes debuffPulse {
+    0%, 100% { box-shadow: 0 0 8px rgba(239, 68, 68, 0.18); }
+    50% { box-shadow: 0 0 18px rgba(239, 68, 68, 0.42); }
+  }
+
+  .aura-buff {
+    border-color: var(--emerald);
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.14);
+    box-shadow: 0 0 14px var(--emerald-glow);
+  }
+
+  .aura-gold {
+    border-color: var(--gold);
+    color: var(--gold-bright);
+    background: rgba(245, 158, 11, 0.14);
+  }
+
+  .aura-cyan {
+    border-color: var(--cyan);
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.14);
+  }
+
+  select.aura-pill {
+    outline: none;
+  }
+
+  /* SCROLL PROGRESS RAIL AT BOTTOM OF HUD */
+  .campaign-scroll-bar {
+    height: 3px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .campaign-scroll-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--gold), var(--cyan), var(--emerald));
+    transition: width 0.1s linear;
+  }
+
+  /* FLOATING STAGE TELEPORTER RAIL (LEFT EDGE) */
+  .warp-rail {
+    position: fixed;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 800;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: rgba(11, 16, 26, 0.82);
+    backdrop-filter: blur(10px);
+    padding: 10px 7px;
+    border-radius: 20px;
+    border: 1px solid var(--border-dim);
+  }
+
+  .warp-node {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--border-dim);
+    background: rgba(20, 28, 45, 0.9);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: transform 0.25s var(--bounce), border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  }
+
+  .warp-node:hover {
+    transform: scale(1.18);
+    border-color: var(--cyan);
+    color: #fff;
+  }
+
+  .warp-node.active {
+    border-color: var(--gold);
+    background: rgba(245, 158, 11, 0.22);
+    color: var(--gold-bright);
+    box-shadow: 0 0 14px var(--gold-glow);
+    transform: scale(1.15);
+  }
+
+  .warp-node.cleared {
+    border-color: var(--emerald);
+    color: var(--emerald);
+    background: rgba(16, 185, 129, 0.15);
+  }
+
+  .warp-node::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 38px;
+    white-space: nowrap;
+    background: #0d1320;
+    border: 1px solid var(--border-gold);
+    color: var(--gold-bright);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-6px);
+    transition: opacity 0.18s, transform 0.22s var(--spring);
+  }
+
+  .warp-node:hover::after {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* MAIN WORLD CONTAINER */
+  .world {
+    position: relative;
+    z-index: 10;
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 18px 24px 40px 54px;
+  }
+
+  /* SECTION BANNERS WITH SCROLL REVEAL */
+  .realm-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 28px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-gold);
+    position: relative;
+  }
+
+  .realm-header:first-child {
+    margin-top: 6px;
+  }
+
+  .realm-kicker {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+  }
+
+  .realm-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--gold-bright);
+    text-shadow: 0 2px 14px rgba(245, 158, 11, 0.25);
+  }
+
+  /* 1. CORE ANCHORS: PASSIVE ARTIFACT RUNES */
+  .runes-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .rune-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-top: 2px solid var(--gold);
+    border-radius: 8px;
+    padding: 12px 14px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    transition: transform 0.25s var(--spring), border-color 0.2s, box-shadow 0.25s;
+  }
+
+  .rune-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(245, 158, 11, 0.14), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+
+  .rune-card:hover {
+    border-color: var(--gold);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(245, 158, 11, 0.15);
+  }
+
+  .rune-card:hover::before {
+    opacity: 1;
+  }
+
+  .rune-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .rune-name {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .rune-desc {
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  /* 2. VERTICAL CAMPAIGN RAID (DAILY SEQUENCE) */
+  .campaign-conduit-wrap {
+    position: relative;
+    padding-left: 34px;
+  }
+
+  .conduit-line {
+    position: absolute;
+    left: 12px;
+    top: 16px;
+    bottom: 16px;
+    width: 3px;
+    background: rgba(71, 93, 133, 0.3);
+    border-radius: 3px;
+  }
+
+  .conduit-energy {
+    position: absolute;
+    left: 12px;
+    top: 16px;
+    width: 3px;
+    height: 0%;
+    background: linear-gradient(180deg, var(--emerald), var(--cyan), var(--gold));
+    box-shadow: 0 0 14px var(--cyan-glow);
+    border-radius: 3px;
+    transition: height 0.65s var(--spring);
+  }
+
+  .conduit-orb {
+    position: absolute;
+    left: 6px;
+    top: 16px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--gold-bright);
+    border: 2px solid #090d16;
+    box-shadow: 0 0 18px var(--gold), 0 0 30px var(--cyan);
+    transition: top 0.55s var(--spring);
+    z-index: 5;
+    animation: orbFloat 2.2s ease-in-out infinite;
+  }
+
+  @keyframes orbFloat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.25); }
+  }
+
+  /* STAGE CARDS (SCROLL REVEAL + 3D TILT + ACCORDION) */
+  .stage-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-left: 4px solid var(--text-dim);
+    border-radius: 10px;
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 0.5s var(--spring), transform 0.5s var(--spring), border-color 0.3s, box-shadow 0.35s;
+  }
+
+  .stage-card.in-view {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .stage-card.active {
+    border-left-color: var(--cyan);
+    border-color: var(--border-cyan);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 25px rgba(56, 189, 248, 0.14);
+  }
+
+  .stage-card.cleared {
+    border-left-color: var(--emerald);
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+
+  .stage-card.locked {
+    border-left-color: var(--crimson);
+    opacity: 0.78;
+  }
+
+  .stage-card.shutdown {
+    border-left-color: var(--gold);
+  }
+
+  .stage-header {
+    padding: 13px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.015);
+    transition: background 0.2s;
+  }
+
+  .stage-header:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .stage-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .stage-emblem {
+    width: 34px;
+    height: 34px;
+    border-radius: 7px;
+    border: 1px solid var(--border-dim);
+    background: rgba(10, 15, 25, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--cyan);
+    transition: transform 0.3s var(--bounce), border-color 0.3s, color 0.3s;
+  }
+
+  .stage-card.active .stage-emblem {
+    border-color: var(--cyan);
+    box-shadow: 0 0 14px var(--cyan-glow);
+    transform: rotate(3deg) scale(1.06);
+  }
+
+  .stage-card.cleared .stage-emblem {
+    border-color: var(--emerald);
+    color: var(--emerald);
+  }
+
+  .stage-card.locked .stage-emblem {
+    border-color: var(--crimson);
+    color: var(--crimson);
+  }
+
+  .stage-name {
+    font-family: var(--font-display);
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #fff;
+  }
+
+  .stage-trigger {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .stage-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .chev {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+    transition: transform 0.35s var(--spring);
+  }
+
+  .stage-card.collapsed .chev {
+    transform: rotate(-90deg);
+  }
+
+  /* STAGE PROGRESS RIBBON */
+  .stage-ribbon {
+    height: 3px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .stage-ribbon-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--cyan), var(--gold));
+    transition: width 0.45s var(--spring);
+  }
+
+  .stage-card.cleared .stage-ribbon-fill {
+    background: var(--emerald);
+  }
+
+  /* ACCORDION CONTENT */
+  .stage-accordion {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.42s var(--spring);
+  }
+
+  .stage-card.collapsed .stage-accordion {
+    grid-template-rows: 0fr;
+  }
+
+  .stage-accordion-inner {
+    overflow: hidden;
+  }
+
+  .stage-body {
+    padding: 14px 16px 16px;
+    transition: opacity 0.28s ease, transform 0.38s var(--spring);
+  }
+
+  .stage-card.collapsed .stage-body {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  .rule-banner {
+    background: rgba(10, 14, 24, 0.75);
+    border: 1px solid var(--border-dim);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .rule-banner strong {
+    color: var(--text-main);
+  }
+
+  /* RPG QUEST CHECKBOXES */
+  .quest-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .quest-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 8px;
+  }
+
+  .quest-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(12, 17, 28, 0.85);
+    border: 1px solid var(--border-dim);
+    border-radius: 6px;
+    padding: 8px 12px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.2s var(--spring), border-color 0.2s, background 0.2s;
+  }
+
+  .quest-item:hover {
+    transform: translateX(4px);
+    border-color: var(--cyan);
+    background: rgba(22, 31, 50, 0.95);
+  }
+
+  .quest-item.done {
+    border-color: rgba(16, 185, 129, 0.35);
+    background: rgba(16, 185, 129, 0.06);
+  }
+
+  .quest-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .quest-item input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 1.5px solid var(--cyan);
+    background: rgba(6, 9, 16, 0.9);
+    cursor: pointer;
+    display: grid;
+    place-content: center;
+    flex-shrink: 0;
+    transition: transform 0.25s var(--bounce), background 0.2s, border-color 0.2s;
+  }
+
+  .quest-item input[type="checkbox"]::before {
+    content: "✓";
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    color: #05080f;
+    transform: scale(0);
+    transition: transform 0.22s var(--bounce);
+  }
+
+  .quest-item input[type="checkbox"]:checked {
+    background: var(--emerald);
+    border-color: var(--emerald);
+    animation: runePop 0.32s var(--bounce);
+  }
+
+  .quest-item input[type="checkbox"]:checked::before {
+    transform: scale(1);
+  }
+
+  @keyframes runePop {
+    0% { transform: scale(0.7) rotate(-12deg); }
+    60% { transform: scale(1.25) rotate(6deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  .quest-text {
+    font-size: 13.5px;
+    transition: color 0.2s;
+  }
+
+  .quest-item.done .quest-text {
+    text-decoration: line-through;
+    color: var(--text-dim);
+  }
+
+  .xp-tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--gold);
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    padding: 1px 6px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  /* COMBAT ENCOUNTER TIMERS */
+  .encounter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border-dim);
+  }
+
+  .timer-crystal {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 11px;
+    border-radius: 6px;
+    background: rgba(9, 13, 22, 0.95);
+    border: 1px solid var(--border-cyan);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    cursor: pointer;
+    transition: transform 0.2s var(--bounce), box-shadow 0.2s, border-color 0.2s;
+  }
+
+  .timer-crystal:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(56, 189, 248, 0.2);
+  }
+
+  .timer-crystal.running {
+    border-color: var(--gold);
+    box-shadow: 0 0 20px var(--gold-glow);
+    animation: crystalBeat 1.5s ease-in-out infinite;
+  }
+
+  @keyframes crystalBeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+
+  .timer-crystal.expired {
+    border-color: var(--crimson);
+    color: #fca5a5;
+  }
+
+  /* 3 & 4. COMMAND DECK & CONTINGENCY GRIMOIRE GRID */
+  .two-realm-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 18px;
+    margin-top: 14px;
+  }
+
+  .spell-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .spell-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: left;
+    color: var(--text-main);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s var(--spring), border-color 0.2s, box-shadow 0.25s;
+  }
+
+  .spell-card:hover {
+    transform: translateY(-4px) scale(1.01);
+    border-color: var(--gold);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5), 0 0 18px rgba(245, 158, 11, 0.18);
+  }
+
+  .spell-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold-bright);
+    margin-bottom: 5px;
+  }
+
+  .spell-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  /* 5. CHRONICLE & MASTERY HALL */
+  .chronicle-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-gold);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .mastery-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .mastery-bar {
+    height: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+    border: 1px solid var(--border-dim);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+
+  .mastery-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--gold), var(--emerald));
+    transition: width 0.55s var(--spring);
+  }
+
+  .mastery-target {
+    position: absolute;
+    left: 80%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #fff;
+    box-shadow: 0 0 8px #fff;
+  }
+
+  /* FLOATING XP POPUP PARTICLE */
+  .xp-floater {
+    position: fixed;
+    pointer-events: none;
+    z-index: 2000;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--gold-bright);
+    text-shadow: 0 0 10px var(--gold);
+    animation: floatUpFade 1.15s var(--spring) forwards;
+  }
+
+  @keyframes floatUpFade {
+    0% { opacity: 0; transform: translateY(6px) scale(0.8); }
+    20% { opacity: 1; transform: translateY(-6px) scale(1.15); }
+    100% { opacity: 0; transform: translateY(-48px) scale(0.95); }
+  }
+
+  /* FLOATING ACTIVE COMBAT TIMER WIDGET */
+  .combat-dock {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 950;
+    background: rgba(11, 16, 28, 0.94);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7), 0 0 24px var(--gold-glow);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(30px) scale(0.92);
+    transition: opacity 0.3s var(--spring), transform 0.38s var(--bounce);
+  }
+
+  .combat-dock.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+
+  .ring-svg {
+    width: 36px;
+    height: 36px;
+    transform: rotate(-90deg);
+  }
+
+  .ring-bg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.1);
+    stroke-width: 3.5;
+  }
+
+  .ring-fg {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-dasharray: 94.2;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.5s linear;
+  }
+
+  /* DRAMATIC RPG MODAL DIALOG */
+  .modal-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    background: rgba(4, 6, 12, 0.8);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .modal-veil.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal-tome {
+    width: 100%;
+    max-width: 540px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #131a2b, #0c101b);
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), 0 0 35px rgba(245, 158, 11, 0.2);
+    transform: translateY(34px) scale(0.92);
+    transition: transform 0.38s var(--bounce);
+  }
+
+  .modal-veil.open .modal-tome {
+    transform: translateY(0) scale(1);
+  }
+
+  .tome-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border-gold);
+  }
+
+  .tome-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gold-bright);
+    letter-spacing: 0.06em;
+  }
+
+  .tome-box {
+    background: rgba(8, 11, 19, 0.85);
+    border: 1px solid var(--border-dim);
+    border-radius: 6px;
+    padding: 11px 13px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+
+  .rpg-input {
+    width: 100%;
+    background: #070a11;
+    border: 1px solid var(--border-cyan);
+    color: #fff;
+    padding: 7px 10px;
+    border-radius: 5px;
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    outline: none;
+  }
+
+  .rpg-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 12px var(--gold-glow);
+  }
+
+  textarea.rpg-input {
+    min-height: 70px;
+    resize: vertical;
+  }
+
+  /* SCREEN SHAKE ON VIOLATION */
+  @keyframes screenShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+
+  .shake {
+    animation: screenShake 0.38s ease;
+  }
+
+  @media (max-width: 980px) {
+    .runes-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-realm-grid { grid-template-columns: 1fr; }
+    .warp-rail { display: none; }
+    .world { padding-left: 16px; padding-right: 16px; }
+  }
+
+  @media (max-width: 600px) {
+    body { padding-top: 118px; }
+    .runes-grid, .spell-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="cosmos-canvas"></canvas>
+<div class="vignette"></div>
+
+<!-- PERSISTENT RPG CHARACTER HUD -->
+<header class="hud-bar">
+  <div class="hud-inner">
+    <div class="char-block">
+      <div class="crest" id="char-lvl-crest">LV 1</div>
+      <div class="char-meta">
+        <div class="char-title-row">
+          <span class="char-name">Aerospace Vanguard</span>
+          <span class="lvl-badge" id="char-xp-text">0 / 500 XP</span>
+        </div>
+        <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
+        <div class="xp-caption" id="hud-clock-line">SYNCING CIRCADIAN TELEMETRY...</div>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <select class="aura-pill aura-cyan" id="scenario-select" onchange="switchScenario(this.value)">
+        <option value="standard">CAMPAIGN: STANDARD LOOP</option>
+        <option value="A">PROTOCOL A: NIGHT OUT (MED)</option>
+        <option value="E">PROTOCOL E: LATE RETURN (&gt;23:00)</option>
+        <option value="F">PROTOCOL F: 2-DAY DRIFT (HALF)</option>
+      </select>
+      <button class="aura-pill aura-debuff" id="posture-aura" onclick="openModal('continuity')">⛓ GRAVITY LOCK: NO COUCH/BED</button>
+      <button class="aura-pill aura-gold" onclick="openModal('pause')">⏸ AIRLOCK PAUSE</button>
+      <button class="aura-pill aura-cyan" id="log-aura" onclick="openModal('notebook')">📜 CHRONICLE 0%</button>
+      <button class="aura-pill" id="sound-btn" onclick="toggleSound()" title="Toggle Synth Audio">🔊</button>
+      <button class="aura-pill" onclick="resetDay()" title="Complete Day & Archive XP">↻ NEW DAY</button>
+    </div>
+  </div>
+  <div class="campaign-scroll-bar"><div class="campaign-scroll-fill" id="scroll-fill"></div></div>
+</header>
+
+<!-- FLOATING STAGE TELEPORTER RAIL -->
+<nav class="warp-rail" id="warp-rail" aria-label="Campaign Teleporter"></nav>
+
+<!-- MAIN SCROLLING CAMPAIGN WORLD -->
+<main class="world" id="world-root">
+
+  <!-- REALM I: CORE ANCHORS (PASSIVE SYSTEM RUNES) -->
+  <section id="realm-anchors">
+    <div class="realm-header">
+      <div>
+        <div class="realm-kicker">I. SYSTEM CONSTANTS // PASSIVE EQUIPPED RUNES</div>
+        <h2 class="realm-title">Core Anchors</h2>
+      </div>
+      <span class="stage-trigger">CLICK ANY RUNE TO INSPECT LAW</span>
+    </div>
+    <div class="runes-grid">
+      <div class="rune-card" data-tilt onclick="openModal('anchor_1')">
+        <div class="rune-tag"><span>RUNE 01</span><span>BIOLOGICAL</span></div>
+        <div class="rune-name">Circadian Bounds</div>
+        <div class="rune-desc">Wake <strong>08:30</strong> · Phone locks outside bedroom <strong>23:55</strong> · Sleep <strong>00:30</strong>.</div>
+      </div>
+      <div class="rune-card" data-tilt onclick="openModal('anchor_2')">
+        <div class="rune-tag"><span>RUNE 02</span><span>ARCHITECTURE</span></div>
+        <div class="rune-name">Environmental Friction</div>
+        <div class="rune-desc">Rely on physical boundaries (phone location, desk proximity), <strong>not willpower</strong>.</div>
+      </div>
+      <div class="rune-card" data-tilt onclick="openModal('anchor_3')">
+        <div class="rune-tag"><span>RUNE 03</span><span>GATEKEEPER</span></div>
+        <div class="rune-name">Premack Principle</div>
+        <div class="rune-desc">Heavy execution (<strong>Phases 1/2</strong>) exclusively unlocks leisure (<strong>Phase 3</strong>). Never reverse.</div>
+      </div>
+      <div class="rune-card" data-tilt onclick="openModal('anchor_4')">
+        <div class="rune-tag"><span>RUNE 04</span><span>COGNITIVE SHIELD</span></div>
+        <div class="rune-name">Attention Residue</div>
+        <div class="rune-desc">Close all cognitive loops before changing environments or rooms.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REALM II: DAILY SEQUENCE (EVENT-CONTINGENT MAIN LOOP) -->
+  <section id="realm-sequence">
+    <div class="realm-header">
+      <div>
+        <div class="realm-kicker" id="seq-kicker">II. EVENT-CONTINGENT MAIN LOOP // MOVE BY COMPLETION, NOT CLOCK</div>
+        <h2 class="realm-title" id="seq-title">Daily Campaign Raid</h2>
+      </div>
+      <button class="aura-pill aura-gold" onclick="openModal('morning_plan')">⚔ OPEN WAR-ROOM PLANNER</button>
+    </div>
+
+    <div class="campaign-conduit-wrap" id="conduit-wrap">
+      <div class="conduit-line"></div>
+      <div class="conduit-energy" id="conduit-energy"></div>
+      <div class="conduit-orb" id="conduit-orb"></div>
+      <div id="campaign-stages"></div>
+    </div>
+  </section>
+
+  <!-- REALM III & IV: INTERRUPT HANDLERS & CONTINGENCY SPELLBOOK -->
+  <section id="realm-protocols" class="two-realm-grid">
+    <div>
+      <div class="realm-header">
+        <div>
+          <div class="realm-kicker">III. INTERRUPT HANDLERS</div>
+          <h2 class="realm-title">Execution &amp; Pause Protocols</h2>
+        </div>
+      </div>
+      <div class="quest-list">
+        <div class="spell-card" data-tilt onclick="openModal('continuity')">
+          <div class="spell-head"><span>⛓ Sequential Continuity (P1, P2, P4)</span><span>↗</span></div>
+          <div class="spell-desc">Zero low-friction zones — <strong>no couch, bed, reclining, or passive resting</strong> until phase exit criteria are met. Unlocks only upon entering Phase 3 or at 23:50 once physical nightly duties finish.</div>
+        </div>
+        <div class="spell-card" data-tilt onclick="openModal('pause')">
+          <div class="spell-head"><span>⏸ System Pauses &amp; Re-Entry Airlock</span><span>↗</span></div>
+          <div class="spell-desc"><strong>Meals/Classes/Errands:</strong> Stop work; leave phone at desk during meals. Open-ended texting in transit. <strong>Re-Entry:</strong> Keys &amp; phone down/away → straight to desk (no couch) → resume immediately.</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="realm-header">
+        <div>
+          <div class="realm-kicker">IV. FAILURE PROTOCOLS // TACTICAL GRIMOIRE</div>
+          <h2 class="realm-title">Contingencies (A – F)</h2>
+        </div>
+      </div>
+      <div class="spell-grid">
+        <button class="spell-card" data-tilt onclick="openModal('cont_A')">
+          <div class="spell-head"><span>A. Night Out (MED)</span><span>⚡</span></div>
+          <div class="spell-desc">Wake ≤13:30 (max 5h sleep) → 10m sunlight → 1.5h study + 45m light gym → free day.</div>
+        </button>
+        <button class="spell-card" data-tilt onclick="openModal('cont_B')">
+          <div class="spell-head"><span>B. Slip-Up Counter</span><span>🛡</span></div>
+          <div class="spell-desc">Phone away first. Desk: 15m timer on next micro-step. Off-desk: Change room + 1 prayer.</div>
+        </button>
+        <button class="spell-card" data-tilt onclick="openModal('cont_C')">
+          <div class="spell-head"><span>C. Disruption Triage</span><span>⚖</span></div>
+          <div class="spell-desc">Self-inflicted: Burn P3 to finish (hard stop 23:00). Emergency: Cut lowest-priority study task.</div>
+        </button>
+        <button class="spell-card" data-tilt onclick="openModal('cont_D')">
+          <div class="spell-head"><span>D. Intrusive Worry</span><span>🔥</span></div>
+          <div class="spell-desc">One sarcastic line agreeing with worst case (no debate) → next physical step.</div>
+        </button>
+        <button class="spell-card" data-tilt onclick="openModal('cont_E')">
+          <div class="spell-head"><span>E. Late Return (&gt;23:00)</span><span>🌙</span></div>
+          <div class="spell-desc">Door = P4 cutoff. Stack to 00:30: Dog → Hygiene → Phone Out → Sleep (Read/Pray if time).</div>
+        </button>
+        <button class="spell-card" data-tilt onclick="openModal('cont_F')">
+          <div class="spell-head"><span>F. 2-Day Drift Reset</span><span>💠</span></div>
+          <div class="spell-desc">Lock → Wipe → Half (45m gym + 45m study + ≤2 P2) → Fix (≤3m trigger/fix log).</div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- REALM V: TRACKING & ADJUSTMENTS (CHRONICLE) -->
+  <section id="realm-chronicle">
+    <div class="realm-header">
+      <div>
+        <div class="realm-kicker">V. DAILY PHYSICAL NOTEBOOK LOG // 80% MASTERY THRESHOLD</div>
+        <h2 class="realm-title">Tracking &amp; Adjustments</h2>
+      </div>
+      <button class="aura-pill aura-cyan" onclick="openModal('notebook')">📜 INSCRIBE &amp; EXPORT LOG</button>
+    </div>
+
+    <div class="chronicle-panel">
+      <div class="mastery-header">
+        <span style="font-family:var(--font-mono);font-size:12px;">1. HABIT-TRACKER MASTERY: <strong id="mastery-readout" style="color:var(--gold-bright);">TODAY 0% · ROLLING --% (TARGET 80%)</strong></span>
+        <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">+50 XP PER HABIT</span>
+      </div>
+      <div class="mastery-bar">
+        <div class="mastery-fill" id="mastery-fill"></div>
+        <div class="mastery-target" title="80% Target Threshold"></div>
+      </div>
+      <div class="quest-grid">
+        <label class="quest-item" id="hab-box-sm">
+          <div class="quest-left"><input type="checkbox" data-habit="sm" /><span class="quest-text">Social media ≤30-minute limit</span></div>
+          <span class="xp-tag">+50 XP</span>
+        </label>
+        <label class="quest-item" id="hab-box-p2">
+          <div class="quest-left"><input type="checkbox" data-habit="p2" /><span class="quest-text">P2 completion before P3</span></div>
+          <span class="xp-tag">+50 XP</span>
+        </label>
+        <label class="quest-item" id="hab-box-wake">
+          <div class="quest-left"><input type="checkbox" data-habit="wake" /><span class="quest-text">Awake at 08:30 without phone</span></div>
+          <span class="xp-tag">+50 XP</span>
+        </label>
+        <label class="quest-item" id="hab-box-cut">
+          <div class="quest-left"><input type="checkbox" data-habit="cut" /><span class="quest-text">Digital cutoff at 23:00</span></div>
+          <span class="xp-tag">+50 XP</span>
+        </label>
+      </div>
+      <div class="rule-banner" style="margin-top:12px;margin-bottom:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+        <span><strong>2. Checklist Completion:</strong> Log completed checklists and sincere work achieved. If not productive under review, modify schedule / slip-ups / workload.</span>
+        <button class="aura-pill aura-gold" onclick="openModal('notebook')">✎ Open Sincere Review</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FLOATING COMBAT ENCOUNTER TIMER DOCK -->
+<div class="combat-dock" id="combat-dock">
+  <svg class="ring-svg" viewBox="0 0 36 36">
+    <circle class="ring-bg" cx="18" cy="18" r="15"></circle>
+    <circle class="ring-fg" id="dock-ring" cx="18" cy="18" r="15"></circle>
+  </svg>
+  <div>
+    <div style="font-family:var(--font-mono);font-size:10px;color:var(--gold);" id="dock-name">ENCOUNTER</div>
+    <div style="font-family:var(--font-mono);font-size:16px;font-weight:800;color:#fff;" id="dock-time">00:00</div>
+  </div>
+  <button class="aura-pill aura-gold" onclick="pauseActiveTimer()">❚❚</button>
+  <button class="aura-pill" onclick="resetActiveTimer()">↺</button>
+</div>
+
+<!-- RPG TOME MODAL -->
+<div class="modal-veil" id="modal-veil" onclick="if(event.target===this) closeModal()">
+  <div class="modal-tome">
+    <div class="tome-head">
+      <span class="tome-title" id="tome-title">GRIMOIRE</span>
+      <button class="aura-pill" onclick="closeModal()">ESC ✕</button>
+    </div>
+    <div id="tome-body"></div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'aero_valkyrie_rpg_v1';
+
+  const TIMERS_DEFAULT = {
+    gym90:   { label: '1.5h Gym Raid',      sec: 90 * 60,  rem: 90 * 60 },
+    aero120: { label: '2.0h Aerospace',     sec: 120 * 60, rem: 120 * 60 },
+    gym45:   { label: '45m Light Gym',      sec: 45 * 60,  rem: 45 * 60 },
+    study90: { label: '1.5h Study Block',   sec: 90 * 60,  rem: 90 * 60 },
+    study45: { label: '45m Half Study',     sec: 45 * 60,  rem: 45 * 60 },
+    text1:   { label: '5m Text-Then-Lock',  sec: 5 * 60,   rem: 5 * 60 },
+    text2:   { label: '5m Text-Then-Lock',  sec: 5 * 60,   rem: 5 * 60 },
+    sm30:    { label: '30m Social Mana',    sec: 30 * 60,  rem: 30 * 60 },
+    slip15:  { label: '15m Micro-Step',     sec: 15 * 60,  rem: 15 * 60 }
+  };
+
+  let state = loadState();
+  let runningTimer = null;
+  let lastFocusedStage = null;
+  let lastClickCoords = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+
+  document.addEventListener('pointerdown', (e) => {
+    lastClickCoords = { x: e.clientX, y: e.clientY };
+  });
+
+  function loadState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (raw) {
+        const timers = JSON.parse(JSON.stringify(TIMERS_DEFAULT));
+        if (raw.timers) {
+          for (const k in timers) {
+            if (raw.timers[k] && typeof raw.timers[k].rem === 'number') {
+              timers[k].rem = raw.timers[k].rem;
+            }
+          }
+        }
+        return {
+          scenario: raw.scenario || 'standard',
+          sound: raw.sound !== false,
+          bankedXp: raw.bankedXp || 0,
+          checks: raw.checks || {},
+          collapsed: raw.collapsed || {},
+          p2: raw.p2 || [
+            { id: 1, tag: 'STUDY', text: 'Extra Aerospace problem set', done: false },
+            { id: 2, tag: 'ADMIN', text: 'Daily inbox & logistics admin', done: false }
+          ],
+          habits: raw.habits || { sm: false, p2: false, wake: false, cut: false },
+          history: raw.history || [],
+          notes: raw.notes || { events: '', hobby: '', review: '', adj: '', trigger: '', fix: '' },
+          timers
+        };
+      }
+    } catch (e) {}
+    return {
+      scenario: 'standard',
+      sound: true,
+      bankedXp: 0,
+      checks: {},
+      collapsed: {},
+      p2: [
+        { id: 1, tag: 'STUDY', text: 'Extra Aerospace problem set', done: false },
+        { id: 2, tag: 'ADMIN', text: 'Daily inbox & logistics admin', done: false }
+      ],
+      habits: { sm: false, p2: false, wake: false, cut: false },
+      history: [],
+      notes: { events: '', hobby: '', review: '', adj: '', trigger: '', fix: '' },
+      timers: JSON.parse(JSON.stringify(TIMERS_DEFAULT))
+    };
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  // SYNTH AUDIO ENGINE
+  function playTone(freqs, type = 'triangle', dur = 0.14) {
+    if (!state.sound) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = f;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.11 + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.11);
+        osc.stop(ctx.currentTime + idx * 0.11 + dur);
+      });
+    } catch (e) {}
+  }
+
+  function toggleSound() {
+    state.sound = !state.sound;
+    saveState();
+    document.getElementById('sound-btn').textContent = state.sound ? '🔊' : '🔇';
+  }
+
+  // FLOATING XP PARTICLE SPAWNER
+  function spawnXpPop(amount, x = lastClickCoords.x, y = lastClickCoords.y) {
+    const el = document.createElement('div');
+    el.className = 'xp-floater';
+    el.textContent = amount > 0 ? `+${amount} XP` : `${amount} XP`;
+    el.style.left = `${Math.min(window.innerWidth - 90, Math.max(16, x - 20))}px`;
+    el.style.top = `${Math.max(70, y - 14)}px`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1200);
+  }
+
+  // CALCULATE TOTAL XP & LEVEL
+  function computeXp() {
+    const c = state.checks;
+    let todayXp = 0;
+    const weights = {
+      s_wake: 25, s_bath: 15, s_dress: 15, s_bf: 20, s_plan: 35, s_teeth: 20,
+      p1_gym: 150, p1_aero: 200,
+      p3_hobby: 40, p3_zero: 50,
+      p4_cut: 50, p4_duties: 40, p4_lock: 60, p4_sleep: 40,
+      med_wake: 30, med_sun: 25, med_study: 120, med_gym: 80,
+      e_door: 30, e_dog: 30, e_hyg: 30, e_phone: 50, e_sleep: 40,
+      f_wipe: 30, f_gym: 75, f_study: 75, f_p2: 50, f_fix: 40
+    };
+    for (const [k, pts] of Object.entries(weights)) {
+      if (c[k]) todayXp += pts;
+    }
+    state.p2.forEach(t => { if (t.done) todayXp += 45; });
+    Object.values(state.habits).forEach(h => { if (h) todayXp += 50; });
+
+    const total = state.bankedXp + todayXp;
+    const lvl = Math.floor(total / 500) + 1;
+    const rem = total % 500;
+    document.getElementById('char-lvl-crest').textContent = `LV ${lvl}`;
+    document.getElementById('char-xp-text').textContent = `${rem} / 500 XP`;
+    document.getElementById('xp-fill').style.width = `${(rem / 500) * 100}%`;
+    return todayXp;
+  }
+
+  function fmtTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  // TIMER CONTROLS
+  function toggleTimer(k, e) {
+    if (e) e.stopPropagation();
+    if (k === 'text1' && (runningTimer === 'gym90' || runningTimer === 'aero120')) {
+      document.body.classList.add('shake');
+      setTimeout(() => document.body.classList.remove('shake'), 400);
+      playTone([180, 140], 'sawtooth', 0.18);
+      openModal('rule_text_block');
+      return;
+    }
+    if (runningTimer === k) {
+      runningTimer = null;
+    } else {
+      if (state.timers[k].rem <= 0) state.timers[k].rem = state.timers[k].sec;
+      runningTimer = k;
+      playTone([520, 680], 'sine', 0.1);
+    }
+    render(false);
+  }
+
+  function pauseActiveTimer() {
+    runningTimer = null;
+    render(false);
+  }
+
+  function resetActiveTimer() {
+    if (!runningTimer) return;
+    state.timers[runningTimer].rem = state.timers[runningTimer].sec;
+    runningTimer = null;
+    saveState();
+    render(false);
+  }
+
+  function resetTimerKey(k) {
+    if (runningTimer === k) runningTimer = null;
+    state.timers[k].rem = state.timers[k].sec;
+    saveState();
+    render(false);
+  }
+
+  setInterval(() => {
+    if (runningTimer) {
+      const t = state.timers[runningTimer];
+      if (t.rem > 0) {
+        t.rem--;
+        saveState();
+        if (t.rem === 0) {
+          const doneKey = runningTimer;
+          runningTimer = null;
+          playTone([660, 880, 1100], 'triangle', 0.2);
+          spawnXpPop(75, window.innerWidth - 120, window.innerHeight - 90);
+          if (doneKey === 'sm30') openModal('sm_cap');
+        }
+      }
+      renderTimersOnly();
+    }
+    updateHudClock();
+  }, 1000);
+
+  function renderTimersOnly() {
+    document.querySelectorAll('[data-timer]').forEach(el => {
+      const k = el.getAttribute('data-timer');
+      const t = state.timers[k];
+      if (!t) return;
+      el.textContent = fmtTime(t.rem);
+      el.classList.toggle('running', runningTimer === k);
+      el.classList.toggle('expired', t.rem === 0);
+    });
+
+    const dock = document.getElementById('combat-dock');
+    if (runningTimer) {
+      const t = state.timers[runningTimer];
+      dock.classList.add('visible');
+      document.getElementById('dock-name').textContent = t.label.toUpperCase();
+      document.getElementById('dock-time').textContent = fmtTime(t.rem);
+      const ratio = t.rem / t.sec;
+      const circumference = 94.2;
+      document.getElementById('dock-ring').style.strokeDashoffset = circumference * (1 - ratio);
+    } else {
+      dock.classList.remove('visible');
+    }
+  }
+
+  function updateHudClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    const mins = now.getHours() * 60 + now.getMinutes();
+    const line = document.getElementById('hud-clock-line');
+
+    if (mins < 23 * 60) {
+      const diff = 23 * 60 - mins;
+      line.textContent = `${hh}:${mm}:${ss} // DIGITAL CUTOFF IN ${Math.floor(diff / 60)}H ${diff % 60}M`;
+    } else if (mins < 23 * 60 + 55) {
+      line.textContent = `${hh}:${mm}:${ss} // PHASE 4 ACTIVE · PHONE OUT IN ${23 * 60 + 55 - mins}M`;
+    } else {
+      line.textContent = `${hh}:${mm}:${ss} // BEDROOM SEALED · SLEEP BOUND 00:30`;
+    }
+  }
+
+  // SCROLL PROGRESS BAR
+  window.addEventListener('scroll', () => {
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - doc.clientHeight;
+    const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+    document.getElementById('scroll-fill').style.width = `${pct}%`;
+  }, { passive: true });
+
+  // SCENARIO SWITCHING
+  function switchScenario(sc) {
+    state.scenario = sc;
+    state.collapsed = {};
+    lastFocusedStage = null;
+    runningTimer = null;
+    saveState();
+    playTone([440, 587, 880], 'sine', 0.14);
+    render(false);
+    const seq = document.getElementById('realm-sequence');
+    if (seq) seq.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function toggleAccordion(stageId) {
+    state.collapsed[stageId] = !state.collapsed[stageId];
+    saveState();
+    renderSequence(false);
+  }
+
+  function warpTo(elementId, stageId = null) {
+    if (stageId) {
+      state.collapsed[stageId] = false;
+      saveState();
+      renderSequence(false);
+    }
+    setTimeout(() => {
+      const el = document.getElementById(elementId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (stageId) positionOrb(stageId);
+    }, 60);
+  }
+
+  function positionOrb(stageId) {
+    const card = document.getElementById(`stage-${stageId}`);
+    const orb = document.getElementById('conduit-orb');
+    const energy = document.getElementById('conduit-energy');
+    if (!card || !orb || !energy) return;
+    const targetTop = card.offsetTop + 18;
+    orb.style.top = `${targetTop}px`;
+    energy.style.height = `${targetTop}px`;
+  }
+
+  function timerCrystalHtml(k) {
+    const t = state.timers[k];
+    const cls = runningTimer === k ? 'timer-crystal running' : (t.rem === 0 ? 'timer-crystal expired' : 'timer-crystal');
+    return `
+      <div class="${cls}" data-timer-wrap="${k}" onclick="toggleTimer('${k}', event)" oncontextmenu="event.preventDefault();event.stopPropagation();resetTimerKey('${k}')" title="Click: Engage/Pause · Right-Click: Reset">
+        <span>⏱ ${t.label}:</span>
+        <strong data-timer="${k}">${fmtTime(t.rem)}</strong>
+      </div>
+    `;
+  }
+
+  function questRowHtml(key, label, xp, disabled = false) {
+    const checked = !!state.checks[key];
+    return `
+      <label class="quest-item ${checked ? 'done' : ''}" style="${disabled ? 'opacity:0.5;cursor:not-allowed;' : ''}">
+        <div class="quest-left">
+          <input type="checkbox" data-chk="${key}" data-xp="${xp}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}/>
+          <span class="quest-text">${label}</span>
+        </div>
+        <span class="xp-tag">+${xp} XP</span>
+      </label>
+    `;
+  }
+
+  function buildStageHtml({ id, roman, title, trigger, rightHtml, pct, cleared, active, locked, shutdown, bodyHtml, onLockedClick }) {
+    const isCollapsed = !!state.collapsed[id];
+    const cls = [
+      'stage-card',
+      cleared ? 'cleared' : '',
+      active ? 'active' : '',
+      locked ? 'locked' : '',
+      shutdown ? 'shutdown' : '',
+      isCollapsed ? 'collapsed' : ''
+    ].filter(Boolean).join(' ');
+
+    return `
+      <article class="${cls}" id="stage-${id}" data-tilt>
+        <div class="stage-header" onclick="toggleAccordion('${id}')">
+          <div class="stage-left">
+            <div class="stage-emblem">${cleared ? '✓' : roman}</div>
+            <div>
+              <div class="stage-name">${title}</div>
+              <div class="stage-trigger">${trigger}</div>
+            </div>
+          </div>
+          <div class="stage-right" onclick="event.stopPropagation()">
+            ${rightHtml || ''}
+            <span class="chev" onclick="toggleAccordion('${id}')">▼</span>
+          </div>
+        </div>
+        <div class="stage-ribbon"><div class="stage-ribbon-fill" style="width:${pct}%"></div></div>
+        <div class="stage-accordion" ${onLockedClick ? `onclick="${onLockedClick}"` : ''}>
+          <div class="stage-accordion-inner">
+            <div class="stage-body">${bodyHtml}</div>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderSequence(allowAutoScroll = true) {
+    const c = state.checks;
+    const sc = state.scenario;
+    const container = document.getElementById('campaign-stages');
+    const rail = document.getElementById('warp-rail');
+    const titleEl = document.getElementById('seq-title');
+    const kickerEl = document.getElementById('seq-kicker');
+    document.getElementById('scenario-select').value = sc;
+
+    const p4Keys = ['p4_cut', 'p4_duties', 'p4_lock', 'p4_sleep'];
+    const p4Count = p4Keys.filter(k => !!c[k]).length;
+    const p4Cleared = !!(c.p4_cut && c.p4_duties && c.p4_lock);
+
+    const buildP4 = (isActive) => buildStageHtml({
+      id: 'p4',
+      roman: 'IV',
+      title: 'Phase 4 · Shutdown Ritual',
+      trigger: 'TRIGGER: 23:00 ALARM · WHATSAPP ONLY (AUDIO / DIM)',
+      rightHtml: `<span class="aura-pill aura-gold">${p4Count}/4</span>`,
+      pct: Math.round((p4Count / 4) * 100),
+      cleared: p4Cleared,
+      active: isActive,
+      shutdown: true,
+      bodyHtml: `
+        <div class="rule-banner"><strong>23:00 Digital Cutoff:</strong> Terminate social media, AI, computer, and all other digital devices. Phone restricted strictly to WhatsApp (audio or dim screen).</div>
+        <div class="quest-list">
+          ${questRowHtml('p4_cut', '<strong>23:00 Digital Cutoff:</strong> PC, AI, Social &amp; devices terminated', 50)}
+          ${questRowHtml('p4_duties', '<strong>23:00–23:45:</strong> Walk dog, complete nightly hygiene/duties, text', 40)}
+          ${questRowHtml('p4_lock', '<strong>23:50–23:55:</strong> Final goodnight text · Phone plugged into charger <em>outside bedroom</em> by 23:55', 60)}
+          ${questRowHtml('p4_sleep', '<strong>23:55–00:30:</strong> Pray, read, sleep at 00:30', 40)}
+        </div>
+      `
+    });
+
+    let activeStage = '';
+    let p3Unlocked = false;
+    let railItems = [];
+
+    if (sc === 'standard') {
+      kickerEl.textContent = 'II. EVENT-CONTINGENT MAIN LOOP // MOVE BY COMPLETION, NOT CLOCK';
+      titleEl.textContent = 'Daily Campaign Raid';
+
+      const sKeys = ['s_wake', 's_bath', 's_dress', 's_bf', 's_plan', 's_teeth'];
+      const sCount = sKeys.filter(k => !!c[k]).length;
+      const setupCleared = sCount === 6;
+
+      const p1Count = (c.p1_gym ? 1 : 0) + (c.p1_aero ? 1 : 0);
+      const p1Cleared = p1Count === 2;
+
+      const p2Total = state.p2.length;
+      const p2Count = state.p2.filter(x => x.done).length;
+      const p2Cleared = p2Total > 0 && p2Count === p2Total;
+
+      p3Unlocked = p1Cleared && p2Cleared;
+      const p3Count = (c.p3_hobby ? 1 : 0) + (c.p3_zero ? 1 : 0);
+
+      if (c.s_wake) state.habits.wake = true;
+      if (p3Unlocked) state.habits.p2 = true;
+      if (c.p4_cut) state.habits.cut = true;
+
+      if (!setupCleared) activeStage = 'setup';
+      else if (!p1Cleared) activeStage = 'p1';
+      else if (!p2Cleared) activeStage = 'p2';
+      else if (!p4Cleared && p3Count < 2) activeStage = 'p3';
+      else activeStage = 'p4';
+
+      if (allowAutoScroll && lastFocusedStage && lastFocusedStage !== activeStage) {
+        state.collapsed[lastFocusedStage] = true;
+        state.collapsed[activeStage] = false;
+        saveState();
+        playTone([523, 659, 784, 1046], 'triangle', 0.16);
+        setTimeout(() => {
+          const el = document.getElementById(`stage-${activeStage}`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 180);
+      }
+      lastFocusedStage = activeStage;
+
+      const p2QuestsHtml = state.p2.map(item => `
+        <label class="quest-item ${item.done ? 'done' : ''}">
+          <div class="quest-left">
+            <input type="checkbox" onchange="toggleP2(${item.id}, event)" ${item.done ? 'checked' : ''}/>
+            <span class="quest-text"><span style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);">[${item.tag}]</span> ${esc(item.text)}</span>
+          </div>
+          <span class="xp-tag">+45 XP</span>
+        </label>
+      `).join('');
+
+      container.innerHTML = [
+        buildStageHtml({
+          id: 'setup',
+          roman: '0',
+          title: '08:30 Setup · Morning Initialization',
+          trigger: 'TRIGGER: WAKE AT 08:30 · WRITE P1/P2, EVENTS & HOBBY AFTER BF',
+          rightHtml: `<button class="aura-pill aura-gold" onclick="openModal('morning_plan')">✎ Forge P1/P2</button>`,
+          pct: Math.round((sCount / 6) * 100),
+          cleared: setupCleared,
+          active: activeStage === 'setup',
+          bodyHtml: `
+            <div class="quest-grid">
+              ${questRowHtml('s_wake', 'Wake at 08:30', 25)}
+              ${questRowHtml('s_bath', 'Bathroom', 15)}
+              ${questRowHtml('s_dress', 'Dress', 15)}
+              ${questRowHtml('s_bf', 'Breakfast', 20)}
+              ${questRowHtml('s_plan', 'Write P1/P2 Checklists, Events &amp; Hobby', 35)}
+              ${questRowHtml('s_teeth', 'Brush Teeth (Phase 1 Trigger)', 20)}
+            </div>
+          `
+        }),
+        buildStageHtml({
+          id: 'p1',
+          roman: 'I',
+          title: 'Phase 1 · Heavy Execution',
+          trigger: 'TRIGGER: BRUSHING TEETH AFTER BF · PHONE OUT OF ROOM',
+          rightHtml: `<span class="aura-pill aura-debuff">📵 PHONE OUT</span>`,
+          pct: Math.round((p1Count / 2) * 100),
+          cleared: p1Cleared,
+          active: activeStage === 'p1',
+          bodyHtml: `
+            <div class="rule-banner"><strong>Target:</strong> 1.5h Gym + 2h Aerospace study. <strong>Comms Rule:</strong> 5-min text-then-lock <em>only between timers</em> (Phone/Web).</div>
+            <div class="quest-list">
+              ${questRowHtml('p1_gym', '1.5h Gym Complete', 150)}
+              ${questRowHtml('p1_aero', '2.0h Aerospace Study Complete', 200)}
+            </div>
+            <div class="encounter-bar">
+              ${timerCrystalHtml('gym90')}
+              ${timerCrystalHtml('aero120')}
+              ${timerCrystalHtml('text1')}
+            </div>
+          `
+        }),
+        buildStageHtml({
+          id: 'p2',
+          roman: 'II',
+          title: 'Phase 2 · Administration',
+          trigger: `TRIGGER: P1 COMPLETE · EXIT WHEN EVERY BOX CHECKED (${p2Count}/${p2Total})`,
+          rightHtml: `<button class="aura-pill aura-cyan" onclick="openModal('morning_plan')">+ Add Quest</button>`,
+          pct: p2Total > 0 ? Math.round((p2Count / p2Total) * 100) : 0,
+          cleared: p1Cleared && p2Cleared,
+          active: activeStage === 'p2',
+          bodyHtml: `
+            <div class="rule-banner"><strong>Target:</strong> Execute morning's checklist (extra study + admin tasks); exit when <strong>every box is checked</strong>. Same phone use as P1.</div>
+            <div class="quest-list">${p2QuestsHtml || '<div class="rule-banner">No quests forged yet — click + Add Quest.</div>'}</div>
+            <div class="encounter-bar">
+              ${timerCrystalHtml('text2')}
+            </div>
+          `
+        }),
+        buildStageHtml({
+          id: 'p3',
+          roman: 'III',
+          title: 'Phase 3 · Premack Sanctuary (Reward)',
+          trigger: p3Unlocked ? 'UNLOCKED · LAST P2 ITEM CHECKED OFF' : 'SEALED BY PREMACK BARRIER · COMPLETE P1 + P2',
+          rightHtml: `<span class="aura-pill ${p3Unlocked ? 'aura-buff' : 'aura-debuff'}">${p3Unlocked ? '🔓 UNLOCKED' : '🔒 LOCKED'}</span>`,
+          pct: p3Unlocked ? Math.round((p3Count / 2) * 100) : 0,
+          cleared: p3Unlocked && p3Count === 2,
+          active: activeStage === 'p3',
+          locked: !p3Unlocked,
+          onLockedClick: !p3Unlocked ? "openModal('premack_gate')" : '',
+          bodyHtml: `
+            <div class="rule-banner"><strong>Target:</strong> Hobbies${state.notes.hobby ? ` (<strong>${esc(state.notes.hobby)}</strong>)` : ''} + texting + max 30m social media. <strong>ZERO video games. ZERO studying.</strong></div>
+            <div class="quest-grid">
+              ${questRowHtml('p3_hobby', 'Planned Hobby Executed', 40, !p3Unlocked)}
+              ${questRowHtml('p3_zero', 'Zero Games / Zero Study Held', 50, !p3Unlocked)}
+            </div>
+            <div class="encounter-bar" style="${!p3Unlocked ? 'pointer-events:none;opacity:0.5;' : ''}">
+              ${timerCrystalHtml('sm30')}
+            </div>
+          `
+        }),
+        buildP4(activeStage === 'p4')
+      ].join('');
+
+      railItems = [
+        { target: 'realm-anchors', stage: null, label: 'R', tip: 'Core Anchors', cleared: false, active: false },
+        { target: 'stage-setup', stage: 'setup', label: '0', tip: '08:30 Setup', cleared: setupCleared, active: activeStage === 'setup' },
+        { target: 'stage-p1', stage: 'p1', label: 'I', tip: 'Phase 1: Heavy Execution', cleared: p1Cleared, active: activeStage === 'p1' },
+        { target: 'stage-p2', stage: 'p2', label: 'II', tip: 'Phase 2: Administration', cleared: p1Cleared && p2Cleared, active: activeStage === 'p2' },
+        { target: 'stage-p3', stage: 'p3', label: 'III', tip: 'Phase 3: Reward', cleared: p3Unlocked && p3Count === 2, active: activeStage === 'p3' },
+        { target: 'stage-p4', stage: 'p4', label: 'IV', tip: 'Phase 4: Shutdown', cleared: p4Cleared, active: activeStage === 'p4' },
+        { target: 'realm-protocols', stage: null, label: '⚡', tip: 'Contingencies A–F', cleared: false, active: false },
+        { target: 'realm-chronicle', stage: null, label: '📜', tip: 'Notebook Chronicle', cleared: false, active: false }
+      ];
+    } else if (sc === 'A') {
+      kickerEl.textContent = 'CONTINGENCY A // NIGHT OUT (MINIMUM EFFECTIVE DOSE)';
+      titleEl.textContent = 'MED Recovery Raid';
+      const mKeys = ['med_wake', 'med_sun', 'med_study', 'med_gym'];
+      const mCount = mKeys.filter(k => !!c[k]).length;
+      p3Unlocked = mCount === 4;
+      activeStage = !p3Unlocked ? 'med' : (!p4Cleared ? 'p3' : 'p4');
+      lastFocusedStage = activeStage;
+
+      container.innerHTML = [
+        buildStageHtml({
+          id: 'med',
+          roman: 'A',
+          title: 'MED Recovery Sequence',
+          trigger: 'WAKE ≤13:30 (MAX 5H SLEEP) → 10M SUN → 1.5H STUDY + 45M LIGHT GYM',
+          rightHtml: `<button class="aura-pill" onclick="switchScenario('standard')">Return to Standard</button>`,
+          pct: Math.round((mCount / 4) * 100),
+          cleared: p3Unlocked,
+          active: activeStage === 'med',
+          bodyHtml: `
+            <div class="quest-list">
+              ${questRowHtml('med_wake', '1. Wake ≤13:30 (max 5h sleep)', 30)}
+              ${questRowHtml('med_sun', '2. 10m direct outdoor sunlight', 25)}
+              ${questRowHtml('med_study', '3. 1.5h Study complete', 120)}
+              ${questRowHtml('med_gym', '4. 45m Light Gym complete', 80)}
+            </div>
+            <div class="encounter-bar">
+              ${timerCrystalHtml('study90')}
+              ${timerCrystalHtml('gym45')}
+            </div>
+          `
+        }),
+        buildStageHtml({
+          id: 'p3',
+          roman: 'III',
+          title: 'Free Day Unlocked (Phase 3 Rules)',
+          trigger: p3Unlocked ? 'MED CLEARED · FREE DAY ACTIVE' : 'COMPLETE MED SEQUENCE TO UNLOCK',
+          rightHtml: '',
+          pct: p3Unlocked ? 100 : 0,
+          cleared: p3Unlocked,
+          active: activeStage === 'p3',
+          locked: !p3Unlocked,
+          bodyHtml: `<div class="rule-banner">Max 30m social media · Zero video games · Zero extra studying.</div><div class="encounter-bar" style="${!p3Unlocked?'pointer-events:none;opacity:0.5;':''}">${timerCrystalHtml('sm30')}</div>`
+        }),
+        buildP4(activeStage === 'p4')
+      ].join('');
+
+      railItems = [
+        { target: 'stage-med', stage: 'med', label: 'A', tip: 'MED Sequence', cleared: p3Unlocked, active: activeStage === 'med' },
+        { target: 'stage-p3', stage: 'p3', label: 'III', tip: 'Free Day', cleared: p3Unlocked, active: activeStage === 'p3' },
+        { target: 'stage-p4', stage: 'p4', label: 'IV', tip: 'Phase 4 Shutdown', cleared: p4Cleared, active: activeStage === 'p4' }
+      ];
+    } else if (sc === 'E') {
+      kickerEl.textContent = 'CONTINGENCY E // LATE RETURN (>23:00)';
+      titleEl.textContent = 'Midnight Priority Stack';
+      const eKeys = ['e_door', 'e_dog', 'e_hyg', 'e_phone', 'e_sleep'];
+      const eCount = eKeys.filter(k => !!c[k]).length;
+      p3Unlocked = !!(c.e_dog && c.e_hyg && c.e_phone);
+      activeStage = 'late';
+      lastFocusedStage = 'late';
+
+      container.innerHTML = buildStageHtml({
+        id: 'late',
+        roman: 'E',
+        title: 'Door = P4 Cutoff · Priority Stack to 00:30',
+        trigger: 'DOG → HYGIENE → PHONE OUT → SLEEP 00:30 (READ/PRAY ONLY IF TIME REMAINS)',
+        rightHtml: `<button class="aura-pill" onclick="switchScenario('standard')">Return to Standard</button>`,
+        pct: Math.round((eCount / 5) * 100),
+        cleared: eCount === 5,
+        active: true,
+        shutdown: true,
+        bodyHtml: `
+          <div class="quest-list">
+            ${questRowHtml('e_door', '0. Door crossed = Immediate P4 digital cutoff', 30)}
+            ${questRowHtml('e_dog', '1. Walk dog', 30)}
+            ${questRowHtml('e_hyg', '2. Nightly hygiene', 30)}
+            ${questRowHtml('e_phone', '3. Phone plugged outside bedroom', 50)}
+            ${questRowHtml('e_sleep', '4. Sleep at 00:30 (Read / Pray ONLY if time remains)', 40)}
+          </div>
+        `
+      });
+
+      railItems = [{ target: 'stage-late', stage: 'late', label: 'E', tip: 'Late Return Stack', cleared: eCount === 5, active: true }];
+    } else if (sc === 'F') {
+      kickerEl.textContent = 'CONTINGENCY F // 2-DAY DRIFT PURIFICATION';
+      titleEl.textContent = 'Lock → Wipe → Half → Fix';
+      const fKeys = ['f_wipe', 'f_gym', 'f_study', 'f_p2', 'f_fix'];
+      const fCount = fKeys.filter(k => !!c[k]).length;
+      p3Unlocked = !!(c.f_wipe && c.f_gym && c.f_study && c.f_p2);
+      activeStage = !p3Unlocked ? 'half' : (!p4Cleared ? 'p3' : 'p4');
+      lastFocusedStage = activeStage;
+
+      container.innerHTML = [
+        buildStageHtml({
+          id: 'half',
+          roman: 'F',
+          title: 'Half-Day Purification Protocol',
+          trigger: '100% RULES · RESUME FULL LOOP TOMORROW AFTER 1 CLEAN HALF DAY',
+          rightHtml: `<button class="aura-pill aura-gold" onclick="openModal('cont_F')">✎ Log 3m Fix</button>`,
+          pct: Math.round((fCount / 5) * 100),
+          cleared: fCount === 5,
+          active: activeStage === 'half',
+          bodyHtml: `
+            <div class="quest-list">
+              ${questRowHtml('f_wipe', '1. Wipe accumulated backlog cleanly', 30)}
+              ${questRowHtml('f_gym', '2a. 45m Gym complete', 75)}
+              ${questRowHtml('f_study', '2b. 45m Study complete', 75)}
+              ${questRowHtml('f_p2', '3. ≤2 P2 Admin/Study tasks completed (100% rules)', 50)}
+              ${questRowHtml('f_fix', '4. Log 1 trigger + 1 fix (≤3m)', 40)}
+            </div>
+            <div class="encounter-bar">
+              ${timerCrystalHtml('gym45')}
+              ${timerCrystalHtml('study45')}
+            </div>
+          `
+        }),
+        buildStageHtml({
+          id: 'p3',
+          roman: 'III',
+          title: 'Free Phase 3 Unlocked',
+          trigger: p3Unlocked ? 'HALF DAY CLEARED · P3 ACTIVE' : 'COMPLETE HALF DAY TO UNLOCK',
+          rightHtml: '',
+          pct: p3Unlocked ? 100 : 0,
+          cleared: p3Unlocked,
+          active: activeStage === 'p3',
+          locked: !p3Unlocked,
+          bodyHtml: `<div class="rule-banner">Max 30m social media · Zero video games · Zero studying.</div><div class="encounter-bar" style="${!p3Unlocked?'pointer-events:none;opacity:0.5;':''}">${timerCrystalHtml('sm30')}</div>`
+        }),
+        buildP4(activeStage === 'p4')
+      ].join('');
+
+      railItems = [
+        { target: 'stage-half', stage: 'half', label: 'F', tip: 'Half-Day Protocol', cleared: fCount === 5, active: activeStage === 'half' },
+        { target: 'stage-p3', stage: 'p3', label: 'III', tip: 'Free Phase 3', cleared: p3Unlocked, active: activeStage === 'p3' },
+        { target: 'stage-p4', stage: 'p4', label: 'IV', tip: 'Phase 4 Shutdown', cleared: p4Cleared, active: activeStage === 'p4' }
+      ];
+    }
+
+    // Render Warp Rail
+    rail.innerHTML = railItems.map(r => `
+      <button class="warp-node ${r.active ? 'active' : ''} ${r.cleared ? 'cleared' : ''}" data-tip="${r.tip}" onclick="warpTo('${r.target}', ${r.stage ? `'${r.stage}'` : 'null'})">${r.label}</button>
+    `).join('');
+
+    // Update Posture Status Aura
+    const postureEl = document.getElementById('posture-aura');
+    const mins = new Date().getHours() * 60 + new Date().getMinutes();
+    if (mins >= 23 * 60 && !p4Cleared && sc !== 'E') {
+      postureEl.textContent = '⛓ P4 LOCK: NO COUCH/BED UNTIL 23:50';
+      postureEl.className = 'aura-pill aura-debuff';
+    } else if (p3Unlocked) {
+      postureEl.textContent = '🛡 SANCTUARY: COUCH/BED UNLOCKED';
+      postureEl.className = 'aura-pill aura-buff';
+    } else {
+      postureEl.textContent = '⛓ GRAVITY LOCK: NO COUCH/BED';
+      postureEl.className = 'aura-pill aura-debuff';
+    }
+
+    observeCards();
+    attachTiltEffects();
+    requestAnimationFrame(() => positionOrb(activeStage));
+  }
+
+  function renderHabits() {
+    const keys = ['sm', 'p2', 'wake', 'cut'];
+    let count = 0;
+    keys.forEach(k => {
+      const cb = document.querySelector(`[data-habit="${k}"]`);
+      const box = document.getElementById(`hab-box-${k}`);
+      const on = !!state.habits[k];
+      if (cb) cb.checked = on;
+      if (box) box.classList.toggle('done', on);
+      if (on) count++;
+    });
+    const pct = Math.round((count / 4) * 100);
+    const all = [...state.history, pct];
+    const avg = Math.round(all.reduce((a, b) => a + b, 0) / all.length);
+    document.getElementById('mastery-readout').textContent = `TODAY ${pct}% · ROLLING ${avg}% (TARGET 80%)`;
+    document.getElementById('mastery-fill').style.width = `${avg}%`;
+    const logAura = document.getElementById('log-aura');
+    logAura.textContent = `📜 CHRONICLE ${pct}%`;
+    logAura.className = avg >= 80 ? 'aura-pill aura-buff' : 'aura-pill aura-cyan';
+  }
+
+  function render(allowAutoScroll = true) {
+    document.getElementById('sound-btn').textContent = state.sound ? '🔊' : '🔇';
+    renderSequence(allowAutoScroll);
+    renderHabits();
+    computeXp();
+    renderTimersOnly();
+    updateHudClock();
+  }
+
+  // CHECKBOX & HABIT LISTENERS
+  document.addEventListener('change', (e) => {
+    if (e.target.matches('[data-chk]')) {
+      const k = e.target.getAttribute('data-chk');
+      const xp = parseInt(e.target.getAttribute('data-xp') || '25', 10);
+      state.checks[k] = e.target.checked;
+      saveState();
+      if (e.target.checked) {
+        playTone([587, 880], 'triangle', 0.12);
+        spawnXpPop(xp);
+      } else {
+        spawnXpPop(-xp);
+      }
+      render(true);
+    } else if (e.target.matches('[data-habit]')) {
+      const h = e.target.getAttribute('data-habit');
+      state.habits[h] = e.target.checked;
+      saveState();
+      if (e.target.checked) {
+        playTone([659, 987], 'triangle', 0.14);
+        spawnXpPop(50);
+      }
+      renderHabits();
+      computeXp();
+    }
+  });
+
+  function toggleP2(id, e) {
+    if (e) e.stopPropagation();
+    const item = state.p2.find(x => x.id === id);
+    if (!item) return;
+    item.done = !item.done;
+    saveState();
+    if (item.done) {
+      playTone([587, 880], 'triangle', 0.12);
+      spawnXpPop(45);
+    }
+    render(true);
+  }
+
+  function addP2Quest() {
+    const inp = document.getElementById('m-p2-inp');
+    const tag = document.getElementById('m-p2-tag').value;
+    if (!inp || !inp.value.trim()) return;
+    state.p2.push({ id: Date.now(), tag, text: inp.value.trim(), done: false });
+    saveState();
+    render(false);
+    openModal('morning_plan');
+  }
+
+  function removeP2Quest(id) {
+    state.p2 = state.p2.filter(x => x.id !== id);
+    saveState();
+    render(false);
+    openModal('morning_plan');
+  }
+
+  // RPG MODALS
+  function openModal(type) {
+    const title = document.getElementById('tome-title');
+    const body = document.getElementById('tome-body');
+
+    const modals = {
+      anchor_1: ['RUNE 01 // CIRCADIAN BOUNDS', `
+        <div class="tome-box"><strong>Hard Biological Limits:</strong><br/>• Wake at <strong>08:30</strong><br/>• Phone locks outside bedroom at <strong>23:55</strong><br/>• Sleep at <strong>00:30</strong></div>
+      `],
+      anchor_2: ['RUNE 02 // ENVIRONMENTAL FRICTION', `
+        <div class="tome-box">Rely on physical boundaries (phone location, desk proximity), <strong>not willpower</strong>.</div>
+      `],
+      anchor_3: ['RUNE 03 // PREMACK PRINCIPLE', `
+        <div class="tome-box">Heavy execution (<strong>Phases 1/2</strong>) exclusively unlocks leisure (<strong>Phase 3</strong>). Never the reverse.</div>
+      `],
+      anchor_4: ['RUNE 04 // ATTENTION RESIDUE', `
+        <div class="tome-box">Close all cognitive loops before changing environments.</div>
+      `],
+      premack_gate: ['PREMACK BARRIER // ACCESS DENIED', `
+        <div class="tome-box" style="border-color:var(--crimson);"><strong>Phase 3 is sealed.</strong><br/>Heavy execution (Phases 1 &amp; 2) exclusively unlocks leisure (Phase 3). Complete 1.5h Gym, 2h Aerospace study, and every Phase 2 checklist item first.</div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button class="aura-pill" onclick="closeModal()">Hold the Line</button>
+          <button class="aura-pill aura-gold" onclick="closeModal();switchScenario('F')">Activate 2-Day Drift Half-Day</button>
+        </div>
+      `],
+      rule_text_block: ['COMMS SHIELD // VIOLATION BLOCKED', `
+        <div class="tome-box" style="border-color:var(--crimson);"><strong>5-min text-then-lock</strong> is permitted <em>only between timers</em> (Phone/Web). Pause your active Gym or Aerospace encounter timer first.</div>
+      `],
+      sm_cap: ['MANA DEPLETED // 30:00 SOCIAL MEDIA CAP', `
+        <div class="tome-box" style="border-color:var(--crimson);">Your 30-minute social media ceiling has hit 00:00. Terminate social media immediately.</div>
+      `],
+      continuity: ['SEQUENTIAL CONTINUITY // GRAVITY LOCK', `
+        <div class="tome-box"><strong>Active in P1, P2, and P4:</strong><br/>Zero low-friction zones — <strong>no couch, bed, reclining, or passive resting</strong> until phase exit criteria are met.</div>
+        <div class="tome-box">Reclined/bed posture unlocks <em>only</em> upon entering Phase 3 or at <strong>23:50</strong> once all physical nightly duties are finished. Think in terms of sequences.</div>
+      `],
+      pause: ['AIRLOCK PROTOCOL // SYSTEM PAUSE & RE-ENTRY', `
+        <div class="tome-box"><strong>System Pauses (Meals, Classes, Errands):</strong><br/>• Stop work; leave phone at desk during meals.<br/>• <strong>Commute Texting:</strong> Open-ended texting allowed during transit.</div>
+        <div class="tome-box" style="border-color:var(--gold);"><strong>Mandatory Re-Entry Ritual:</strong>
+          <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+            <label class="quest-item"><div class="quest-left"><input type="checkbox" id="re1"/><span class="quest-text">1. Walk in → keys and phone down and away</span></div></label>
+            <label class="quest-item"><div class="quest-left"><input type="checkbox" id="re2"/><span class="quest-text">2. Straight to desk (ZERO couch contact)</span></div></label>
+            <label class="quest-item"><div class="quest-left"><input type="checkbox" id="re3"/><span class="quest-text">3. Resume active phase immediately</span></div></label>
+          </div>
+        </div>
+        <button class="aura-pill aura-buff" onclick="if(document.getElementById('re1').checked&&document.getElementById('re2').checked&&document.getElementById('re3').checked){playTone([523,784], 'triangle', 0.14);closeModal();}">✓ Confirm Re-Entry &amp; Resume</button>
+      `],
+      morning_plan: ['WAR-ROOM PLANNER // PHASE 1 & 2 QUEST FORGE', `
+        <div class="tome-box">
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <select class="aura-pill aura-cyan" id="m-p2-tag"><option value="STUDY">STUDY</option><option value="ADMIN">ADMIN</option></select>
+            <input class="rpg-input" id="m-p2-inp" placeholder="Add morning checklist quest..." onkeydown="if(event.key==='Enter')addP2Quest()"/>
+            <button class="aura-pill aura-gold" onclick="addP2Quest()">+ FORGE</button>
+          </div>
+          ${state.p2.map(x => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border-dim);">
+              <span><strong style="color:var(--cyan);">[${x.tag}]</strong> ${esc(x.text)}</span>
+              <button class="aura-pill" onclick="removeP2Quest(${x.id})">✕</button>
+            </div>
+          `).join('') || '<span style="color:var(--text-muted);">No quests added yet.</span>'}
+        </div>
+        <div class="tome-box">
+          <input class="rpg-input" style="margin-bottom:8px;" value="${esc(state.notes.events)}" oninput="state.notes.events=this.value;saveState();" placeholder="Scheduled events today..."/>
+          <input class="rpg-input" value="${esc(state.notes.hobby)}" oninput="state.notes.hobby=this.value;saveState();renderSequence(false);" placeholder="Planned Phase 3 hobby time..."/>
+        </div>
+      `],
+      cont_A: ['CONTINGENCY A // NIGHT OUT (MED)', `
+        <div class="tome-box">Wake ≤13:30 (max 5h sleep) → 10m sunlight → 1.5h study + 45m light gym → free day.</div>
+        <button class="aura-pill aura-gold" onclick="closeModal();switchScenario('A')">⚡ Deploy MED Campaign Raid →</button>
+      `],
+      cont_B: ['CONTINGENCY B // SLIP-UP COUNTER-SPELL', `
+        <div class="tome-box" style="border-color:var(--crimson);"><strong>STEP 1 (MANDATORY):</strong> Put phone physically away first.</div>
+        <div class="tome-box"><strong>AT DESK:</strong> Run 15m timer on next physical micro-step:<br/>
+          <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <input class="rpg-input" style="flex:1;min-width:180px;" placeholder="Define next micro-step..."/>
+            ${timerCrystalHtml('slip15')}
+          </div>
+        </div>
+        <div class="tome-box"><strong>OFF-DESK:</strong> Change room immediately + 1 prayer → straight to desk.</div>
+      `],
+      cont_C: ['CONTINGENCY C // DISRUPTION TRIAGE', `
+        <div class="tome-box" style="border-color:var(--gold);"><strong>Self-Inflicted Disruption:</strong><br/>Burn Phase 3 leisure time to finish P1/P2. Hard stop remains <strong>23:00</strong>.</div>
+        <div class="tome-box"><strong>External Emergency:</strong><br/>Cut the lowest-priority study task from Phase 2 checklist.</div>
+      `],
+      cont_D: ['CONTINGENCY D // INTRUSIVE WORRY BANISHMENT', `
+        <div class="tome-box">Write <em>one sarcastic line</em> agreeing with the worst case (zero debate) → banish → execute next physical step.</div>
+        <input class="rpg-input" id="worry-inp" style="margin-bottom:8px;" placeholder="e.g., 'Oh brilliant, I'll fail aerodynamics and live in a cave, anyway...'"/>
+        <button class="aura-pill aura-gold" onclick="document.getElementById('worry-inp').value='';playTone([440,660],'triangle',0.14);spawnXpPop(20);closeModal();">🔥 Agree Sarcastically &amp; Execute Next Step</button>
+      `],
+      cont_E: ['CONTINGENCY E // LATE RETURN (>23:00)', `
+        <div class="tome-box">Door = P4 cutoff. Priority stack to 00:30: Dog → Hygiene → Phone Out → Sleep (Read/Pray only if time remains).</div>
+        <button class="aura-pill aura-gold" onclick="closeModal();switchScenario('E')">🌙 Deploy Midnight Blitz Stack →</button>
+      `],
+      cont_F: ['CONTINGENCY F // 2-DAY DRIFT PURIFICATION', `
+        <div class="tome-box"><strong>Lock → Wipe → Half → Fix:</strong> Hit P4 tonight. Next day: wipe backlog; 45m gym + 45m study + ≤2 P2 (100% rules) → free P3. Full loop resumes after 1 clean Half day.</div>
+        <div class="tome-box">
+          <input class="rpg-input" style="margin-bottom:8px;" value="${esc(state.notes.trigger)}" oninput="state.notes.trigger=this.value;saveState();" placeholder="1 Trigger (≤3m log)..."/>
+          <input class="rpg-input" value="${esc(state.notes.fix)}" oninput="state.notes.fix=this.value;saveState();" placeholder="1 Concrete Fix..."/>
+        </div>
+        <button class="aura-pill aura-gold" onclick="closeModal();switchScenario('F')">💠 Deploy Half-Day Purification →</button>
+      `],
+      notebook: ['CHRONICLE // PHYSICAL NOTEBOOK REVIEW & EXPORT', `
+        <div class="tome-box">
+          <textarea class="rpg-input" style="margin-bottom:8px;" oninput="state.notes.review=this.value;saveState();" placeholder="Sincere work achieved today during P1/P2...">${esc(state.notes.review)}</textarea>
+          <textarea class="rpg-input" oninput="state.notes.adj=this.value;saveState();" placeholder="If not productive under review: modify schedule / slip-ups / workload...">${esc(state.notes.adj)}</textarea>
+        </div>
+        <button class="aura-pill aura-cyan" onclick="copyNotebook(this)">📋 Copy Formatted Chronicle Entry</button>
+      `]
+    };
+
+    const selected = modals[type];
+    if (!selected) return;
+    title.textContent = selected[0];
+    body.innerHTML = selected[1];
+    document.getElementById('modal-veil').classList.add('open');
+    renderTimersOnly();
+  }
+
+  function closeModal() {
+    document.getElementById('modal-veil').classList.remove('open');
+  }
+
+  function copyNotebook(btn) {
+    const d = new Date().toISOString().slice(0, 10);
+    const lines = [
+      `=== CHRONICLE LOG (${d} // ${state.scenario.toUpperCase()}) ===`,
+      `HABITS: SM<=30m[${state.habits.sm?'x':' '}] P2<P3[${state.habits.p2?'x':' '}] 08:30[${state.habits.wake?'x':' '}] 23:00[${state.habits.cut?'x':' '}]`,
+      `PHASE 1: Gym[${state.checks.p1_gym?'x':' '}] Aerospace[${state.checks.p1_aero?'x':' '}]`,
+      `PHASE 2: ${state.p2.map(x => `[${x.done?'x':' '}] (${x.tag}) ${x.text}`).join(' | ') || 'None'}`,
+      `SINCERE WORK: ${state.notes.review || '-'}`,
+      `ADJUSTMENT: ${state.notes.adj || '-'}`
+    ].join('\n');
+    navigator.clipboard?.writeText(lines);
+    btn.textContent = '✓ Copied to Clipboard';
+  }
+
+  function resetDay() {
+    const todayXp = computeXp();
+    const pct = Math.round((['sm','p2','wake','cut'].filter(k => state.habits[k]).length / 4) * 100);
+    if (!confirm(`Bank ${todayXp} XP, archive today's ${pct}% habit rate, and reset for a new day?`)) return;
+    state.bankedXp += todayXp;
+    state.history.push(pct);
+    if (state.history.length > 30) state.history.shift();
+    state.checks = {};
+    state.collapsed = {};
+    lastFocusedStage = null;
+    state.habits = { sm: false, p2: false, wake: false, cut: false };
+    state.scenario = 'standard';
+    runningTimer = null;
+    state.timers = JSON.parse(JSON.stringify(TIMERS_DEFAULT));
+    saveState();
+    playTone([523, 659, 784, 1046], 'triangle', 0.18);
+    render(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // INTERSECTION OBSERVER FOR SCROLL-IN ANIMATIONS
+  function observeCards() {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+        }
+      });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('.stage-card').forEach(card => observer.observe(card));
+  }
+
+  // 3D PERSPECTIVE HOVER TILT ON CARDS
+  function attachTiltEffects() {
+    document.querySelectorAll('[data-tilt]').forEach(el => {
+      if (el.dataset.tiltBound) return;
+      el.dataset.tiltBound = '1';
+      el.addEventListener('mousemove', (e) => {
+        const rect = el.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        el.style.setProperty('--mx', `${x}px`);
+        el.style.setProperty('--my', `${y}px`);
+        const rx = ((y / rect.height) - 0.5) * -3.5;
+        const ry = ((x / rect.width) - 0.5) * 3.5;
+        el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+      });
+      el.addEventListener('mouseleave', () => {
+        el.style.transform = '';
+      });
+    });
+  }
+
+  // AMBIENT ORBITAL STARFIELD & SCROLL-PARALLAX PARTICLE CANVAS
+  (function initCosmos() {
+    const canvas = document.getElementById('cosmos-canvas');
+    const ctx = canvas.getContext('2d');
+    let w = canvas.width = window.innerWidth;
+    let h = canvas.height = window.innerHeight;
+    let scrollOffset = window.scrollY;
+
+    window.addEventListener('resize', () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    });
+
+    window.addEventListener('scroll', () => {
+      scrollOffset = window.scrollY;
+    }, { passive: true });
+
+    const particles = Array.from({ length: 65 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() * 1.8 + 0.5,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: (Math.random() - 0.5) * 0.35,
+      gold: Math.random() > 0.45
+    }));
+
+    let angle = 0;
+
+    function tick() {
+      ctx.clearRect(0, 0, w, h);
+      angle += 0.0025;
+
+      // Rotating Aerospace Astrolabe Rings
+      const cx = w * 0.78;
+      const cy = h * 0.42 - (scrollOffset * 0.12);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.07)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0, 0, 210, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.rotate(-angle * 1.8);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.setLineDash([8, 14]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 155, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Drifting Motes with Parallax
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = w;
+        if (p.x > w) p.x = 0;
+        if (p.y < 0) p.y = h;
+        if (p.y > h) p.y = 0;
+
+        const drawY = (p.y - scrollOffset * 0.18 + h * 10) % h;
+        ctx.fillStyle = p.gold ? 'rgba(245, 158, 11, 0.38)' : 'rgba(56, 189, 248, 0.38)';
+        ctx.beginPath();
+        ctx.arc(p.x, drawY, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      requestAnimationFrame(tick);
+    }
+    tick();
+  })();
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  window.addEventListener('resize', () => { if (lastFocusedStage) positionOrb(lastFocusedStage); });
+
+  render(false);
+</script>
+</body>
+</html>
