@@ -2,8 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>AERO-VALKYRIE // Master Life Strategy RPG</title>
+
+<!-- PWA MANIFEST & MOBILE APP META -->
+<link rel="manifest" href="./manifest.json" />
+<meta name="theme-color" content="#06080d" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="AeroValkyrie" />
+<link rel="apple-touch-icon" id="ios-touch-icon" href="" />
+
 <style>
   :root {
     --bg-deep: #06080d;
@@ -25,7 +35,6 @@
     --emerald-glow: rgba(16, 185, 129, 0.32);
     --crimson: #ef4444;
     --crimson-glow: rgba(239, 68, 68, 0.35);
-    --violet: #a855f7;
     --font-display: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif;
     --font-ui: "Rajdhani", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -44,11 +53,10 @@
     line-height: 1.45;
     overflow-x: hidden;
     min-height: 100vh;
-    padding-top: 74px;
-    padding-bottom: 90px;
+    padding-top: calc(74px + env(safe-area-inset-top));
+    padding-bottom: calc(90px + env(safe-area-inset-bottom));
   }
 
-  /* AMBIENT PARTICLE & ORBITAL CANVAS */
   #cosmos-canvas {
     position: fixed;
     inset: 0;
@@ -58,7 +66,6 @@
     pointer-events: none;
   }
 
-  /* VIGNETTE & SCANLINE OVERLAY */
   .vignette {
     position: fixed;
     inset: 0;
@@ -74,6 +81,7 @@
     left: 0;
     right: 0;
     z-index: 900;
+    padding-top: env(safe-area-inset-top);
     background: rgba(9, 13, 22, 0.88);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
@@ -89,10 +97,9 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
   }
 
-  /* CHARACTER AVATAR & XP */
   .char-block {
     display: flex;
     align-items: center;
@@ -113,7 +120,6 @@
     font-size: 16px;
     color: var(--gold-bright);
     box-shadow: 0 0 18px var(--gold-glow);
-    position: relative;
     animation: crestPulse 3.5s ease-in-out infinite;
   }
 
@@ -192,12 +198,11 @@
     color: var(--text-muted);
   }
 
-  /* STATUS AURAS & ACTION CONTROLS */
   .hud-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
   }
 
   .aura-pill {
@@ -208,6 +213,7 @@
     border-radius: 4px;
     border: 1px solid var(--border-dim);
     background: rgba(15, 22, 36, 0.9);
+    color: var(--text-main);
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -215,9 +221,7 @@
     transition: transform 0.2s var(--bounce), box-shadow 0.2s, border-color 0.2s;
   }
 
-  .aura-pill:hover {
-    transform: translateY(-2px);
-  }
+  .aura-pill:hover { transform: translateY(-2px); }
 
   .aura-debuff {
     border-color: var(--crimson);
@@ -251,11 +255,8 @@
     background: rgba(56, 189, 248, 0.14);
   }
 
-  select.aura-pill {
-    outline: none;
-  }
+  select.aura-pill { outline: none; }
 
-  /* SCROLL PROGRESS RAIL AT BOTTOM OF HUD */
   .campaign-scroll-bar {
     height: 3px;
     width: 100%;
@@ -269,7 +270,7 @@
     transition: width 0.1s linear;
   }
 
-  /* FLOATING STAGE TELEPORTER RAIL (LEFT EDGE) */
+  /* FLOATING STAGE TELEPORTER RAIL */
   .warp-rail {
     position: fixed;
     left: 14px;
@@ -356,7 +357,6 @@
     padding: 18px 24px 40px 54px;
   }
 
-  /* SECTION BANNERS WITH SCROLL REVEAL */
   .realm-header {
     display: flex;
     flex-wrap: wrap;
@@ -369,9 +369,7 @@
     position: relative;
   }
 
-  .realm-header:first-child {
-    margin-top: 6px;
-  }
+  .realm-header:first-child { margin-top: 6px; }
 
   .realm-kicker {
     font-family: var(--font-mono);
@@ -390,7 +388,7 @@
     text-shadow: 0 2px 14px rgba(245, 158, 11, 0.25);
   }
 
-  /* 1. CORE ANCHORS: PASSIVE ARTIFACT RUNES */
+  /* 1. CORE ANCHORS */
   .runes-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -425,9 +423,7 @@
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(245, 158, 11, 0.15);
   }
 
-  .rune-card:hover::before {
-    opacity: 1;
-  }
+  .rune-card:hover::before { opacity: 1; }
 
   .rune-tag {
     font-family: var(--font-mono);
@@ -453,7 +449,7 @@
     color: var(--text-muted);
   }
 
-  /* 2. VERTICAL CAMPAIGN RAID (DAILY SEQUENCE) */
+  /* 2. VERTICAL CAMPAIGN RAID */
   .campaign-conduit-wrap {
     position: relative;
     padding-left: 34px;
@@ -501,7 +497,6 @@
     50% { transform: scale(1.25); }
   }
 
-  /* STAGE CARDS (SCROLL REVEAL + 3D TILT + ACCORDION) */
   .stage-card {
     background: var(--bg-card);
     border: 1px solid var(--border-dim);
@@ -536,9 +531,7 @@
     opacity: 0.78;
   }
 
-  .stage-card.shutdown {
-    border-left-color: var(--gold);
-  }
+  .stage-card.shutdown { border-left-color: var(--gold); }
 
   .stage-header {
     padding: 13px 16px;
@@ -552,9 +545,7 @@
     transition: background 0.2s;
   }
 
-  .stage-header:hover {
-    background: rgba(255, 255, 255, 0.04);
-  }
+  .stage-header:hover { background: rgba(255, 255, 255, 0.04); }
 
   .stage-left {
     display: flex;
@@ -621,11 +612,8 @@
     transition: transform 0.35s var(--spring);
   }
 
-  .stage-card.collapsed .chev {
-    transform: rotate(-90deg);
-  }
+  .stage-card.collapsed .chev { transform: rotate(-90deg); }
 
-  /* STAGE PROGRESS RIBBON */
   .stage-ribbon {
     height: 3px;
     width: 100%;
@@ -639,24 +627,17 @@
     transition: width 0.45s var(--spring);
   }
 
-  .stage-card.cleared .stage-ribbon-fill {
-    background: var(--emerald);
-  }
+  .stage-card.cleared .stage-ribbon-fill { background: var(--emerald); }
 
-  /* ACCORDION CONTENT */
   .stage-accordion {
     display: grid;
     grid-template-rows: 1fr;
     transition: grid-template-rows 0.42s var(--spring);
   }
 
-  .stage-card.collapsed .stage-accordion {
-    grid-template-rows: 0fr;
-  }
+  .stage-card.collapsed .stage-accordion { grid-template-rows: 0fr; }
 
-  .stage-accordion-inner {
-    overflow: hidden;
-  }
+  .stage-accordion-inner { overflow: hidden; }
 
   .stage-body {
     padding: 14px 16px 16px;
@@ -678,11 +659,8 @@
     margin-bottom: 12px;
   }
 
-  .rule-banner strong {
-    color: var(--text-main);
-  }
+  .rule-banner strong { color: var(--text-main); }
 
-  /* RPG QUEST CHECKBOXES */
   .quest-list {
     display: flex;
     flex-direction: column;
@@ -757,9 +735,7 @@
     animation: runePop 0.32s var(--bounce);
   }
 
-  .quest-item input[type="checkbox"]:checked::before {
-    transform: scale(1);
-  }
+  .quest-item input[type="checkbox"]:checked::before { transform: scale(1); }
 
   @keyframes runePop {
     0% { transform: scale(0.7) rotate(-12deg); }
@@ -788,7 +764,6 @@
     flex-shrink: 0;
   }
 
-  /* COMBAT ENCOUNTER TIMERS */
   .encounter-bar {
     display: flex;
     flex-wrap: wrap;
@@ -834,7 +809,7 @@
     color: #fca5a5;
   }
 
-  /* 3 & 4. COMMAND DECK & CONTINGENCY GRIMOIRE GRID */
+  /* 3 & 4. COMMAND DECK & CONTINGENCY GRIMOIRE */
   .two-realm-grid {
     display: grid;
     grid-template-columns: 1fr 1.25fr;
@@ -928,7 +903,6 @@
     box-shadow: 0 0 8px #fff;
   }
 
-  /* FLOATING XP POPUP PARTICLE */
   .xp-floater {
     position: fixed;
     pointer-events: none;
@@ -938,19 +912,19 @@
     font-size: 14px;
     color: var(--gold-bright);
     text-shadow: 0 0 10px var(--gold);
-    animation: floatUpFade 1.15s var(--spring) forwards;
+    animation: floatUpFade 1.25s var(--spring) forwards;
   }
 
   @keyframes floatUpFade {
     0% { opacity: 0; transform: translateY(6px) scale(0.8); }
     20% { opacity: 1; transform: translateY(-6px) scale(1.15); }
-    100% { opacity: 0; transform: translateY(-48px) scale(0.95); }
+    100% { opacity: 0; transform: translateY(-52px) scale(0.95); }
   }
 
   /* FLOATING ACTIVE COMBAT TIMER WIDGET */
   .combat-dock {
     position: fixed;
-    bottom: 18px;
+    bottom: calc(18px + env(safe-area-inset-bottom));
     right: 18px;
     z-index: 950;
     background: rgba(11, 16, 28, 0.94);
@@ -996,7 +970,7 @@
     transition: stroke-dashoffset 0.5s linear;
   }
 
-  /* DRAMATIC RPG MODAL DIALOG */
+  /* MODAL DIALOG */
   .modal-veil {
     position: fixed;
     inset: 0;
@@ -1032,9 +1006,7 @@
     transition: transform 0.38s var(--bounce);
   }
 
-  .modal-veil.open .modal-tome {
-    transform: translateY(0) scale(1);
-  }
+  .modal-veil.open .modal-tome { transform: translateY(0) scale(1); }
 
   .tome-head {
     display: flex;
@@ -1062,6 +1034,13 @@
     font-size: 13px;
   }
 
+  .vault-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
   .rpg-input {
     width: 100%;
     background: #070a11;
@@ -1084,7 +1063,6 @@
     resize: vertical;
   }
 
-  /* SCREEN SHAKE ON VIOLATION */
   @keyframes screenShake {
     0%, 100% { transform: translateX(0); }
     20% { transform: translateX(-8px); }
@@ -1093,9 +1071,7 @@
     80% { transform: translateX(5px); }
   }
 
-  .shake {
-    animation: screenShake 0.38s ease;
-  }
+  .shake { animation: screenShake 0.38s ease; }
 
   @media (max-width: 980px) {
     .runes-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1105,7 +1081,7 @@
   }
 
   @media (max-width: 600px) {
-    body { padding-top: 118px; }
+    body { padding-top: calc(128px + env(safe-area-inset-top)); }
     .runes-grid, .spell-grid { grid-template-columns: 1fr; }
   }
 </style>
@@ -1114,6 +1090,9 @@
 
 <canvas id="cosmos-canvas"></canvas>
 <div class="vignette"></div>
+
+<!-- HIDDEN FILE INPUT FOR JSON SAVE IMPORT -->
+<input type="file" id="json-file-input" accept=".json,application/json" style="display:none" onchange="handleFileImport(event)" />
 
 <!-- PERSISTENT RPG CHARACTER HUD -->
 <header class="hud-bar">
@@ -1138,8 +1117,10 @@
         <option value="F">PROTOCOL F: 2-DAY DRIFT (HALF)</option>
       </select>
       <button class="aura-pill aura-debuff" id="posture-aura" onclick="openModal('continuity')">⛓ GRAVITY LOCK: NO COUCH/BED</button>
-      <button class="aura-pill aura-gold" onclick="openModal('pause')">⏸ AIRLOCK PAUSE</button>
+      <button class="aura-pill aura-gold" onclick="openModal('pause')">⏸ PAUSE</button>
       <button class="aura-pill aura-cyan" id="log-aura" onclick="openModal('notebook')">📜 CHRONICLE 0%</button>
+      <button class="aura-pill aura-gold" onclick="openModal('save_vault')" title="Export or Import JSON Save File">💾 SAVE / LOAD</button>
+      <button class="aura-pill aura-buff" id="install-app-btn" onclick="triggerInstallApp()" title="Install as Home Screen App">📲 INSTALL</button>
       <button class="aura-pill" id="sound-btn" onclick="toggleSound()" title="Toggle Synth Audio">🔊</button>
       <button class="aura-pill" onclick="resetDay()" title="Complete Day & Archive XP">↻ NEW DAY</button>
     </div>
@@ -1153,7 +1134,7 @@
 <!-- MAIN SCROLLING CAMPAIGN WORLD -->
 <main class="world" id="world-root">
 
-  <!-- REALM I: CORE ANCHORS (PASSIVE SYSTEM RUNES) -->
+  <!-- REALM I: CORE ANCHORS -->
   <section id="realm-anchors">
     <div class="realm-header">
       <div>
@@ -1186,7 +1167,7 @@
     </div>
   </section>
 
-  <!-- REALM II: DAILY SEQUENCE (EVENT-CONTINGENT MAIN LOOP) -->
+  <!-- REALM II: DAILY SEQUENCE -->
   <section id="realm-sequence">
     <div class="realm-header">
       <div>
@@ -1204,7 +1185,7 @@
     </div>
   </section>
 
-  <!-- REALM III & IV: INTERRUPT HANDLERS & CONTINGENCY SPELLBOOK -->
+  <!-- REALM III & IV: INTERRUPT HANDLERS & CONTINGENCIES -->
   <section id="realm-protocols" class="two-realm-grid">
     <div>
       <div class="realm-header">
@@ -1261,14 +1242,18 @@
     </div>
   </section>
 
-  <!-- REALM V: TRACKING & ADJUSTMENTS (CHRONICLE) -->
+  <!-- REALM V: TRACKING & ADJUSTMENTS -->
   <section id="realm-chronicle">
     <div class="realm-header">
       <div>
         <div class="realm-kicker">V. DAILY PHYSICAL NOTEBOOK LOG // 80% MASTERY THRESHOLD</div>
         <h2 class="realm-title">Tracking &amp; Adjustments</h2>
       </div>
-      <button class="aura-pill aura-cyan" onclick="openModal('notebook')">📜 INSCRIBE &amp; EXPORT LOG</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="aura-pill aura-gold" onclick="exportJsonSave()">⬇ EXPORT .JSON</button>
+        <button class="aura-pill aura-cyan" onclick="triggerFileImport()">⬆ IMPORT .JSON</button>
+        <button class="aura-pill aura-cyan" onclick="openModal('notebook')">📜 INSCRIBE &amp; EXPORT LOG</button>
+      </div>
     </div>
 
     <div class="chronicle-panel">
@@ -1307,7 +1292,7 @@
 
 </main>
 
-<!-- FLOATING COMBAT ENCOUNTER TIMER DOCK -->
+<!-- FLOATING ACTIVE COMBAT TIMER DOCK -->
 <div class="combat-dock" id="combat-dock">
   <svg class="ring-svg" viewBox="0 0 36 36">
     <circle class="ring-bg" cx="18" cy="18" r="15"></circle>
@@ -1335,6 +1320,65 @@
 <script>
   const STORAGE_KEY = 'aero_valkyrie_rpg_v1';
 
+  // GENERATE CRISP 180x180 PNG ICON FOR iOS HOME SCREEN AUTOMATICALLY
+  (function generateTouchIcon() {
+    try {
+      const c = document.createElement('canvas');
+      c.width = 180;
+      c.height = 180;
+      const g = c.getContext('2d');
+      g.fillStyle = '#06080d';
+      g.fillRect(0, 0, 180, 180);
+      g.strokeStyle = '#f59e0b';
+      g.lineWidth = 6;
+      g.strokeRect(10, 10, 160, 160);
+      g.strokeStyle = '#38bdf8';
+      g.lineWidth = 3;
+      g.beginPath();
+      g.arc(90, 90, 56, 0, Math.PI * 2);
+      g.stroke();
+      g.fillStyle = '#fcd34d';
+      g.font = 'bold 54px Georgia, serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText('AV', 90, 94);
+      const link = document.getElementById('ios-touch-icon');
+      if (link) link.href = c.toDataURL('image/png');
+    } catch (e) {}
+  })();
+
+  // PWA INSTALL PROMPT HANDLER
+  let deferredInstallPrompt = null;
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isStandalone) {
+    const btn = document.getElementById('install-app-btn');
+    if (btn) btn.style.display = 'none';
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btn = document.getElementById('install-app-btn');
+    if (btn) btn.style.display = 'inline-flex';
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    const btn = document.getElementById('install-app-btn');
+    if (btn) btn.style.display = 'none';
+    spawnBannerFloat('APP INSTALLED!');
+  });
+
+  async function triggerInstallApp() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice.outcome === 'accepted') deferredInstallPrompt = null;
+      return;
+    }
+    openModal('install_guide');
+  }
+
   const TIMERS_DEFAULT = {
     gym90:   { label: '1.5h Gym Raid',      sec: 90 * 60,  rem: 90 * 60 },
     aero120: { label: '2.0h Aerospace',     sec: 120 * 60, rem: 120 * 60 },
@@ -1356,54 +1400,170 @@
     lastClickCoords = { x: e.clientX, y: e.clientY };
   });
 
-  function loadState() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (raw) {
-        const timers = JSON.parse(JSON.stringify(TIMERS_DEFAULT));
-        if (raw.timers) {
-          for (const k in timers) {
-            if (raw.timers[k] && typeof raw.timers[k].rem === 'number') {
-              timers[k].rem = raw.timers[k].rem;
-            }
-          }
+  function sanitizeState(raw) {
+    const timers = JSON.parse(JSON.stringify(TIMERS_DEFAULT));
+    if (raw && raw.timers && typeof raw.timers === 'object') {
+      for (const k in timers) {
+        if (raw.timers[k] && typeof raw.timers[k].rem === 'number' && raw.timers[k].rem >= 0) {
+          timers[k].rem = Math.min(timers[k].sec, Math.floor(raw.timers[k].rem));
         }
-        return {
-          scenario: raw.scenario || 'standard',
-          sound: raw.sound !== false,
-          bankedXp: raw.bankedXp || 0,
-          checks: raw.checks || {},
-          collapsed: raw.collapsed || {},
-          p2: raw.p2 || [
+      }
+    }
+    const validScenarios = ['standard', 'A', 'E', 'F'];
+    return {
+      scenario: validScenarios.includes(raw?.scenario) ? raw.scenario : 'standard',
+      sound: raw?.sound !== false,
+      bankedXp: typeof raw?.bankedXp === 'number' && raw.bankedXp >= 0 ? Math.floor(raw.bankedXp) : 0,
+      checks: raw?.checks && typeof raw.checks === 'object' ? raw.checks : {},
+      collapsed: raw?.collapsed && typeof raw.collapsed === 'object' ? raw.collapsed : {},
+      p2: Array.isArray(raw?.p2)
+        ? raw.p2.filter(x => x && typeof x.text === 'string').map((x, i) => ({
+            id: typeof x.id === 'number' ? x.id : Date.now() + i,
+            tag: x.tag === 'ADMIN' ? 'ADMIN' : 'STUDY',
+            text: x.text,
+            done: !!x.done
+          }))
+        : [
             { id: 1, tag: 'STUDY', text: 'Extra Aerospace problem set', done: false },
             { id: 2, tag: 'ADMIN', text: 'Daily inbox & logistics admin', done: false }
           ],
-          habits: raw.habits || { sm: false, p2: false, wake: false, cut: false },
-          history: raw.history || [],
-          notes: raw.notes || { events: '', hobby: '', review: '', adj: '', trigger: '', fix: '' },
-          timers
-        };
-      }
-    } catch (e) {}
-    return {
-      scenario: 'standard',
-      sound: true,
-      bankedXp: 0,
-      checks: {},
-      collapsed: {},
-      p2: [
-        { id: 1, tag: 'STUDY', text: 'Extra Aerospace problem set', done: false },
-        { id: 2, tag: 'ADMIN', text: 'Daily inbox & logistics admin', done: false }
-      ],
-      habits: { sm: false, p2: false, wake: false, cut: false },
-      history: [],
-      notes: { events: '', hobby: '', review: '', adj: '', trigger: '', fix: '' },
-      timers: JSON.parse(JSON.stringify(TIMERS_DEFAULT))
+      habits: {
+        sm: !!raw?.habits?.sm,
+        p2: !!raw?.habits?.p2,
+        wake: !!raw?.habits?.wake,
+        cut: !!raw?.habits?.cut
+      },
+      history: Array.isArray(raw?.history)
+        ? raw.history.filter(n => typeof n === 'number' && n >= 0 && n <= 100)
+        : [],
+      notes: {
+        events: typeof raw?.notes?.events === 'string' ? raw.notes.events : '',
+        hobby: typeof raw?.notes?.hobby === 'string' ? raw.notes.hobby : '',
+        review: typeof raw?.notes?.review === 'string' ? raw.notes.review : '',
+        adj: typeof raw?.notes?.adj === 'string' ? raw.notes.adj : '',
+        trigger: typeof raw?.notes?.trigger === 'string' ? raw.notes.trigger : '',
+        fix: typeof raw?.notes?.fix === 'string' ? raw.notes.fix : ''
+      },
+      timers
     };
+  }
+
+  function loadState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (raw) return sanitizeState(raw);
+    } catch (e) {}
+    return sanitizeState(null);
   }
 
   function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  // JSON EXPORT / IMPORT / MOBILE SHARE ENGINE
+  function buildSavePayload() {
+    return JSON.stringify({
+      app: 'aero-valkyrie-rpg',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      data: state
+    }, null, 2);
+  }
+
+  function getSaveFilename() {
+    const d = new Date();
+    const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return `aero-valkyrie-save-${stamp}.json`;
+  }
+
+  function exportJsonSave() {
+    const jsonStr = buildSavePayload();
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = getSaveFilename();
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    playTone([523, 784, 1046], 'triangle', 0.14);
+    spawnBannerFloat('SAVE EXPORTED (.JSON)');
+  }
+
+  async function shareJsonSave() {
+    const jsonStr = buildSavePayload();
+    const file = new File([jsonStr], getSaveFilename(), { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          title: 'Aero-Valkyrie RPG Save',
+          files: [file]
+        });
+        playTone([523, 784], 'triangle', 0.14);
+        return;
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+      }
+    }
+    exportJsonSave();
+  }
+
+  function copyJsonSave(btn) {
+    navigator.clipboard?.writeText(buildSavePayload());
+    if (btn) btn.textContent = '✓ JSON Copied';
+    playTone([659, 880], 'sine', 0.12);
+  }
+
+  function triggerFileImport() {
+    const input = document.getElementById('json-file-input');
+    if (input) {
+      input.value = '';
+      input.click();
+    }
+  }
+
+  function handleFileImport(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      importJsonString(e.target.result);
+    };
+    reader.readAsText(file);
+  }
+
+  function importJsonString(rawText) {
+    try {
+      const parsed = JSON.parse(rawText);
+      const payload = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+      if (!payload || typeof payload !== 'object' || (!payload.checks && !payload.timers && !payload.p2 && typeof payload.bankedXp !== 'number')) {
+        throw new Error('Invalid save file structure.');
+      }
+      runningTimer = null;
+      lastFocusedStage = null;
+      state = sanitizeState(payload);
+      saveState();
+      closeModal();
+      render(false);
+      playTone([440, 587, 784, 1046], 'triangle', 0.16);
+      spawnBannerFloat('SAVE RESTORED!');
+    } catch (err) {
+      document.body.classList.add('shake');
+      setTimeout(() => document.body.classList.remove('shake'), 400);
+      playTone([180, 140], 'sawtooth', 0.18);
+      alert('Failed to import JSON: ' + err.message);
+    }
+  }
+
+  function spawnBannerFloat(text, x = window.innerWidth / 2, y = 110) {
+    const el = document.createElement('div');
+    el.className = 'xp-floater';
+    el.textContent = text;
+    el.style.left = `${Math.min(window.innerWidth - 180, Math.max(16, x - 70))}px`;
+    el.style.top = `${Math.max(70, y)}px`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1300);
   }
 
   // SYNTH AUDIO ENGINE
@@ -1432,15 +1592,8 @@
     document.getElementById('sound-btn').textContent = state.sound ? '🔊' : '🔇';
   }
 
-  // FLOATING XP PARTICLE SPAWNER
   function spawnXpPop(amount, x = lastClickCoords.x, y = lastClickCoords.y) {
-    const el = document.createElement('div');
-    el.className = 'xp-floater';
-    el.textContent = amount > 0 ? `+${amount} XP` : `${amount} XP`;
-    el.style.left = `${Math.min(window.innerWidth - 90, Math.max(16, x - 20))}px`;
-    el.style.top = `${Math.max(70, y - 14)}px`;
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 1200);
+    spawnBannerFloat(amount > 0 ? `+${amount} XP` : `${amount} XP`, x, y - 14);
   }
 
   // CALCULATE TOTAL XP & LEVEL
@@ -1577,7 +1730,6 @@
     }
   }
 
-  // SCROLL PROGRESS BAR
   window.addEventListener('scroll', () => {
     const doc = document.documentElement;
     const max = doc.scrollHeight - doc.clientHeight;
@@ -1585,7 +1737,6 @@
     document.getElementById('scroll-fill').style.width = `${pct}%`;
   }, { passive: true });
 
-  // SCENARIO SWITCHING
   function switchScenario(sc) {
     state.scenario = sc;
     state.collapsed = {};
@@ -2008,12 +2159,10 @@
       ];
     }
 
-    // Render Warp Rail
     rail.innerHTML = railItems.map(r => `
       <button class="warp-node ${r.active ? 'active' : ''} ${r.cleared ? 'cleared' : ''}" data-tip="${r.tip}" onclick="warpTo('${r.target}', ${r.stage ? `'${r.stage}'` : 'null'})">${r.label}</button>
     `).join('');
 
-    // Update Posture Status Aura
     const postureEl = document.getElementById('posture-aura');
     const mins = new Date().getHours() * 60 + new Date().getMinutes();
     if (mins >= 23 * 60 && !p4Cleared && sc !== 'E') {
@@ -2062,7 +2211,6 @@
     updateHudClock();
   }
 
-  // CHECKBOX & HABIT LISTENERS
   document.addEventListener('change', (e) => {
     if (e.target.matches('[data-chk]')) {
       const k = e.target.getAttribute('data-chk');
@@ -2125,6 +2273,22 @@
     const body = document.getElementById('tome-body');
 
     const modals = {
+      install_guide: ['INSTALL AS STANDALONE HOME SCREEN APP', `
+        <div class="tome-box" style="border-color:var(--gold);">
+          <strong>iPhone / iPad (Safari):</strong><br/>
+          1. Tap the <strong>Share</strong> icon (square with upward arrow) at the bottom/top bar.<br/>
+          2. Scroll down and tap <strong>Add to Home Screen</strong>.<br/>
+          3. Ensure <strong>Open as Web App</strong> is ON, then tap <strong>Add</strong>.
+        </div>
+        <div class="tome-box" style="border-color:var(--cyan);">
+          <strong>Android (Chrome / Samsung Internet):</strong><br/>
+          1. Tap the <strong>⋮</strong> menu in the top-right corner.<br/>
+          2. Tap <strong>Install app</strong> (or <strong>Add to Home screen → Install</strong>).
+        </div>
+        <div class="tome-box" style="font-size:12px;color:var(--text-muted);">
+          Note: If you use iOS, periodically export a <code>.json</code> save via <strong>💾 SAVE / LOAD</strong> because iOS clears web app cache after 7 days of inactivity.
+        </div>
+      `],
       anchor_1: ['RUNE 01 // CIRCADIAN BOUNDS', `
         <div class="tome-box"><strong>Hard Biological Limits:</strong><br/>• Wake at <strong>08:30</strong><br/>• Phone locks outside bedroom at <strong>23:55</strong><br/>• Sleep at <strong>00:30</strong></div>
       `],
@@ -2224,7 +2388,35 @@
           <textarea class="rpg-input" style="margin-bottom:8px;" oninput="state.notes.review=this.value;saveState();" placeholder="Sincere work achieved today during P1/P2...">${esc(state.notes.review)}</textarea>
           <textarea class="rpg-input" oninput="state.notes.adj=this.value;saveState();" placeholder="If not productive under review: modify schedule / slip-ups / workload...">${esc(state.notes.adj)}</textarea>
         </div>
-        <button class="aura-pill aura-cyan" onclick="copyNotebook(this)">📋 Copy Formatted Chronicle Entry</button>
+        <div class="vault-actions">
+          <button class="aura-pill aura-cyan" onclick="copyNotebook(this)">📋 Copy Notebook Text</button>
+          <button class="aura-pill aura-gold" onclick="exportJsonSave()">⬇ Export .JSON Save</button>
+        </div>
+      `],
+      save_vault: ['SAVE CRYSTAL // JSON EXPORT & MOBILE SYNC', `
+        <div class="tome-box" style="border-color:var(--gold);">
+          <strong>1. Export Save File (Phone / Cloud / Local):</strong><br/>
+          <span style="color:var(--text-muted);font-size:12px;">Downloads <code>${getSaveFilename()}</code> containing all XP, levels, checkboxes, timers, custom tasks, and habit history.</span>
+          <div class="vault-actions">
+            <button class="aura-pill aura-gold" onclick="exportJsonSave()">⬇ Download .JSON File</button>
+            <button class="aura-pill aura-cyan" onclick="shareJsonSave()">📤 Mobile Share / Save to Files</button>
+            <button class="aura-pill" onclick="copyJsonSave(this)">📋 Copy Raw JSON</button>
+          </div>
+        </div>
+        <div class="tome-box" style="border-color:var(--cyan);">
+          <strong>2. Import Save File (.JSON):</strong><br/>
+          <span style="color:var(--text-muted);font-size:12px;">Select a previously exported <code>.json</code> file from your phone or computer to restore your campaign state.</span>
+          <div class="vault-actions">
+            <button class="aura-pill aura-buff" onclick="triggerFileImport()">⬆ Choose .JSON File to Load</button>
+          </div>
+        </div>
+        <div class="tome-box">
+          <strong>3. Direct JSON Paste Restore (Fallback):</strong>
+          <textarea class="rpg-input" id="json-paste-box" style="margin-top:6px;font-family:var(--font-mono);font-size:11px;" placeholder='Paste exported JSON data here...'></textarea>
+          <div class="vault-actions">
+            <button class="aura-pill aura-cyan" onclick="importJsonString(document.getElementById('json-paste-box').value)">⚡ Load Pasted JSON</button>
+          </div>
+        </div>
       `]
     };
 
@@ -2278,20 +2470,15 @@
     return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
 
-  // INTERSECTION OBSERVER FOR SCROLL-IN ANIMATIONS
   function observeCards() {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in-view');
-        }
+        if (entry.isIntersecting) entry.target.classList.add('in-view');
       });
     }, { threshold: 0.08 });
-
     document.querySelectorAll('.stage-card').forEach(card => observer.observe(card));
   }
 
-  // 3D PERSPECTIVE HOVER TILT ON CARDS
   function attachTiltEffects() {
     document.querySelectorAll('[data-tilt]').forEach(el => {
       if (el.dataset.tiltBound) return;
@@ -2312,7 +2499,6 @@
     });
   }
 
-  // AMBIENT ORBITAL STARFIELD & SCROLL-PARALLAX PARTICLE CANVAS
   (function initCosmos() {
     const canvas = document.getElementById('cosmos-canvas');
     const ctx = canvas.getContext('2d');
@@ -2344,7 +2530,6 @@
       ctx.clearRect(0, 0, w, h);
       angle += 0.0025;
 
-      // Rotating Aerospace Astrolabe Rings
       const cx = w * 0.78;
       const cy = h * 0.42 - (scrollOffset * 0.12);
       ctx.save();
@@ -2364,7 +2549,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // Drifting Motes with Parallax
       particles.forEach(p => {
         p.x += p.vx;
         p.y += p.vy;
@@ -2389,6 +2573,13 @@
   window.addEventListener('resize', () => { if (lastFocusedStage) positionOrb(lastFocusedStage); });
 
   render(false);
+
+  // REGISTER SERVICE WORKER FOR PWA INSTALLABILITY
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    });
+  }
 </script>
 </body>
 </html>
