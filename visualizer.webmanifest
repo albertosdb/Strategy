@@ -1,0 +1,29 @@
+{
+  "id": "./visualizer.html",
+  "name": "Audio visualizer",
+  "short_name": "Visualizer",
+  "description": "Turn a song or a recording into a video with moving visuals.",
+  "start_url": "./visualizer.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#191817",
+  "theme_color": "#191817",
+  "icons": [
+    {
+      "src": "icons/visualizer-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/visualizer-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/visualizer-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "./index.html",
+  "name": "Sound and caption tools",
+  "short_name": "Sound tools",
+  "description": "Two tools in your browser: turn audio into a video, and caption a video or recording.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#191817",
+  "theme_color": "#191817",
+  "icons": [
+    {
+      "src": "icons/site-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/site-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/site-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Audio visualizer",
+      "url": "./visualizer.html",
+      "icons": [
+        {
+          "src": "icons/visualizer-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Caption maker",
+      "url": "./captions.html",
+      "icons": [
+        {
+          "src": "icons/captions-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
