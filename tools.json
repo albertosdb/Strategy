@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Audio visualizer",
+    "text": "Turn a song or a recording into a video with moving visuals, cover art and text.",
+    "button": "Open the visualizer",
+    "page": "visualizer.html",
+    "icon": "icon-visualizer.svg",
+    "background": ["#4a2431", "#231320"],
+    "accent": "#f25f3a",
+    "picture": "bars"
+  },
+  {
+    "name": "Caption maker",
+    "text": "Write timed captions from speech, fix and style them, and put them in your video.",
+    "button": "Open the caption maker",
+    "page": "captions.html",
+    "icon": "icon-captions.svg",
+    "background": ["#2a5070", "#14263a"],
+    "accent": "#ffd21f",
+    "picture": "words"
+  }
+]
